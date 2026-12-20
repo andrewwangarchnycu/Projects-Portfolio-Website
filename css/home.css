@@ -78,7 +78,29 @@ body {
 .edge-top { top: 0; }
 .edge-bottom { bottom: 0; }
 
+/* phones only: graded frosted bands at the top and bottom edges. The outer edge matches the colour
+   Safari paints its toolbars with (the field's edge colour, set live by js/home.js), then fades to
+   clear and sharp, so toolbar and field meet without a hard seam. */
+.fog { display: none; }
+
 @media (max-width: 600px) {
+  .fog {
+    display: block; position: absolute; left: 0; right: 0; pointer-events: none;
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  }
+  .fog-top {
+    top: 0; height: calc(84px + env(safe-area-inset-top));
+    background: linear-gradient(to bottom, rgb(var(--edge-top, 233 231 226) / .92), rgb(var(--edge-top, 233 231 226) / 0));
+    -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent);
+    mask-image: linear-gradient(to bottom, #000 25%, transparent);
+  }
+  .fog-bottom {
+    bottom: 0; height: calc(110px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgb(var(--edge-bottom, 233 231 226) / .9), rgb(var(--edge-bottom, 233 231 226) / 0));
+    -webkit-mask-image: linear-gradient(to top, #000 30%, transparent);
+    mask-image: linear-gradient(to top, #000 30%, transparent);
+  }
+
   /* phones: name and buttons centred on the screen */
   .home-main { justify-content: center; align-items: center; text-align: center; }
   .home-name { margin-inline: auto; font-size: clamp(1rem, 5.67vw, 1.83rem); }

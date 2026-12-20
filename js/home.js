@@ -203,14 +203,17 @@
     for (let j = j0; j <= j1; j++) for (let i = 0; i < FW; i++) {
       const o = (j * FW + i) * 4; r += d[o]; g += d[o + 1]; b += d[o + 2]; n++;
     }
-    const h = v => Math.round(v / n).toString(16).padStart(2, "0");
-    return "#" + h(r) + h(g) + h(b);
+    return [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
   }
+  const toHex = c => "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
   let chromeTick = 0;
   function syncChrome(force) {
     if (!force && ++chromeTick % 6) return;              // ~5 times a second
-    const top = rowAverage(0, 1), bottom = rowAverage(FH - 2, FH - 1);
+    const t = rowAverage(0, 1), b = rowAverage(FH - 2, FH - 1);
+    const top = toHex(t), bottom = toHex(b);
     meta.content = top;
+    rootStyle.setProperty("--edge-top", t.join(" "));        // used by the phone fog bands (css/home.css)
+    rootStyle.setProperty("--edge-bottom", b.join(" "));
     edgeTop.style.backgroundColor = top;
     edgeBottom.style.backgroundColor = bottom;
     rootStyle.backgroundColor = bottom;                  // overscroll / area under the toolbar
