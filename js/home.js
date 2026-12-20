@@ -191,10 +191,36 @@
     ctx.drawImage(buf, 0, 0, W, H);
   }
 
+  /* ---------- browser chrome colour ----------
+     Mobile browsers paint the status bar / toolbar area from the page's colours, not the canvas.
+     Feed them the field's current top and bottom edge colours. */
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const edgeTop = document.querySelector(".edge-top"), edgeBottom = document.querySelector(".edge-bottom");
+  const rootStyle = document.documentElement.style;
+  function rowAverage(j0, j1) {
+    const d = img.data; let r = 0, g = 0, b = 0, n = 0;
+    for (let j = j0; j <= j1; j++) for (let i = 0; i < FW; i++) {
+      const o = (j * FW + i) * 4; r += d[o]; g += d[o + 1]; b += d[o + 2]; n++;
+    }
+    const h = v => Math.round(v / n).toString(16).padStart(2, "0");
+    return "#" + h(r) + h(g) + h(b);
+  }
+  let chromeTick = 0;
+  function syncChrome(force) {
+    if (!force && ++chromeTick % 6) return;              // ~5 times a second
+    const top = rowAverage(0, 1), bottom = rowAverage(FH - 2, FH - 1);
+    meta.content = top;
+    edgeTop.style.backgroundColor = top;
+    edgeBottom.style.backgroundColor = bottom;
+    rootStyle.backgroundColor = bottom;                  // overscroll / area under the toolbar
+    document.body.style.backgroundColor = top;
+  }
+
   function frame(t) {
     stepPointer(performance.now());
     setWeights(t);
     drawField(t);
+    syncChrome(false);
   }
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -208,7 +234,7 @@
   }
   function start() {
     cancelAnimationFrame(raf);
-    if (reduce.matches) { weights.fill(0); weights[0] = 1; stepPointer(0); drawField(0); }
+    if (reduce.matches) { weights.fill(0); weights[0] = 1; stepPointer(0); drawField(0); syncChrome(true); }
     else raf = requestAnimationFrame(loop);
   }
 

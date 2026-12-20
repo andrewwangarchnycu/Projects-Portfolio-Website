@@ -67,8 +67,17 @@ body {
 .glass-btn:active { background: rgba(255,255,255,.32); }
 .glass-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
+/* fixed strips at the very top and bottom, recoloured live by js/home.js to the field's edge colour,
+   so mobile browsers tint the status bar and toolbar area to match instead of showing a pale band */
+.edge { position: fixed; left: 0; right: 0; height: 1px; pointer-events: none; }   /* painted under the canvas */
+.edge-top { top: 0; }
+.edge-bottom { bottom: 0; }
+
 @media (max-width: 600px) {
-  .home-name { font-size: clamp(1rem, 5.67vw, 1.83rem); }
+  /* phones: name and buttons centred on the screen */
+  .home-main { justify-content: center; align-items: center; text-align: center; }
+  .home-name { margin-inline: auto; font-size: clamp(1rem, 5.67vw, 1.83rem); }
+  .home-nav { justify-content: center; }
   .glass-btn { padding: .72rem 1.3rem; font-size: 1rem; }
 }
 
