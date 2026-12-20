@@ -5,7 +5,7 @@
 ## 檔案結構
 
 ```
-index.html          首頁：熱場背景 + 直紋玻璃 + 顆粒，名字與 Work / About / Contact 三個玻璃按鈕
+index.html          首頁：熱場背景（隨游標 / 觸控升溫）+ 顆粒，名字與 Work / About / Contact 三個玻璃按鈕
 work.html           作品索引（類別篩選；第一個精選作品為橫幅）
 about.html          簡介、學經歷、Code & Publications、技能
 contact.html        Email、LinkedIn、Portfolio / CV PDF

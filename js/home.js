@@ -1,10 +1,10 @@
 /* Home background
    1. Thermal field: drifting heat / cool sources mapped to a UTCI-like ramp
       (cold stress → neutral → strong heat stress), rendered small and upscaled = soft focus.
-   2. Fluted glass: across the left part of the screen the field is redrawn in vertical
-      strips, each strip showing a compressed view of a wider area, plus a light/shade edge.
+   2. Pointer / touch: the cursor or finger carries its own heat source that eases after it,
+      warms up while moving and cools down when idle. A press adds a short burst.
    3. Film grain: a static noise tile laid over everything (CSS overlay).
-   Reduced motion: a single static frame. */
+   Reduced motion: a single static frame, no pointer heat. */
 (function () {
   const canvas = document.querySelector(".home-field");
   const ctx = canvas.getContext("2d");
@@ -65,30 +65,42 @@
       const dx = u - sx, dy = (v - sy) * 0.7;
       val += s.w * Math.exp(-(dx * dx + dy * dy) / (s.s * s.s));
     }
+    if (heat.a > 0.002) {
+      const dx = u - heat.x, dy = (v - heat.y) * (H / W);   // circular in screen space
+      val += 0.95 * heat.a * Math.exp(-(dx * dx + dy * dy) / (0.15 * 0.15));
+    }
     return 0.5 + val * 0.5;
+  }
+
+  /* ---------- pointer / touch heat ---------- */
+  const heat = { x: .5, y: .5, tx: .5, ty: .5, a: 0, target: 0, last: -1e9 };
+  function onPoint(e, boost) {
+    if (!W || !H) return;
+    heat.tx = e.clientX / W; heat.ty = e.clientY / H;
+    if (heat.a < 0.01) { heat.x = heat.tx; heat.y = heat.ty; }
+    heat.target = boost ? 1.35 : Math.max(heat.target, 1);
+    heat.last = performance.now();
+  }
+  function stepHeat(now) {
+    if (now - heat.last > 1800) heat.target = 0;              // cool down when idle
+    else if (heat.target > 1) heat.target -= 0.02;            // burst settles back
+    heat.x += (heat.tx - heat.x) * 0.07;
+    heat.y += (heat.ty - heat.y) * 0.07;
+    heat.a += (heat.target - heat.a) * (heat.target > heat.a ? 0.08 : 0.025);
   }
 
   /* ---------- sizes ---------- */
   const buf = document.createElement("canvas");     // upscaled field at half resolution
   const bctx = buf.getContext("2d");
-  let W = 0, H = 0, DPR = 1, flutes = [];
+  let W = 0, H = 0, DPR = 1;
 
   function build() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
+    const r = canvas.getBoundingClientRect();           // CSS sizes it to the large viewport (edge to edge)
+    W = Math.max(1, r.width); H = Math.max(1, r.height);
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     buf.width = Math.max(1, Math.round(W / 2)); buf.height = Math.max(1, Math.round(H / 2));
-
-    // flutes: narrow on the left, widening to the right, ending around 60 % of the width
-    flutes = [];
-    const end = W * (W < 700 ? 0.72 : 0.6);
-    let x = 0, i = 0;
-    while (x < end) {
-      const w = Math.max(10, (W < 700 ? 12 : 16) + i * 0.9);
-      flutes.push({ x, w: Math.min(w, end - x) });
-      x += w; i++;
-    }
   }
 
   function drawField(t) {
@@ -107,36 +119,10 @@
   }
 
   function frame(t) {
+    stepHeat(performance.now());
     drawField(t);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(buf, 0, 0, W, H);
-
-    // fluted glass strips
-    const sx = buf.width / W, sy = buf.height / H;
-    for (const f of flutes) {
-      const cx = f.x + f.w / 2;
-      const span = f.w * 2.6;                         // each strip shows a wider area, compressed
-      const srcX = Math.max(0, (cx - span / 2) * sx);
-      ctx.drawImage(buf, srcX, 0, span * sx, buf.height, f.x, -H * 0.02, f.w, H * 1.04);
-
-      const g = ctx.createLinearGradient(f.x, 0, f.x + f.w, 0);
-      g.addColorStop(0, "rgba(255,255,255,0.20)");
-      g.addColorStop(0.18, "rgba(255,255,255,0.04)");
-      g.addColorStop(0.7, "rgba(0,0,0,0)");
-      g.addColorStop(1, "rgba(0,0,0,0.10)");
-      ctx.fillStyle = g;
-      ctx.fillRect(f.x, 0, f.w, H);
-    }
-    // soften the edge where the fluted band ends
-    if (flutes.length) {
-      const last = flutes[flutes.length - 1], ex = last.x + last.w;
-      const g = ctx.createLinearGradient(ex - 40, 0, ex + 60, 0);
-      g.addColorStop(0, "rgba(255,255,255,0)");
-      g.addColorStop(0.4, "rgba(255,255,255,0.10)");
-      g.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(ex - 40, 0, 100, H);
-    }
   }
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -157,4 +143,10 @@
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { build(); start(); }, 150); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) cancelAnimationFrame(raf); else start(); });
   reduce.addEventListener?.("change", start);
+  if (!reduce.matches) {
+    window.addEventListener("pointermove", e => onPoint(e, false), { passive: true });
+    window.addEventListener("pointerdown", e => onPoint(e, true), { passive: true });
+    // touch drags may not emit pointermove once the browser claims the gesture
+    window.addEventListener("touchmove", e => e.touches[0] && onPoint(e.touches[0], false), { passive: true });
+  }
 })();
