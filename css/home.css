@@ -5,13 +5,14 @@
 :root {
   --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --ink: #111;
+  --overhang: 0px;   /* extra field below the screen; phones set it so the field also fills the strip under Safari's collapsed toolbar */
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
 html { background: #ebe8e1; }
 body {
   position: relative;
-  min-height: 100vh; min-height: 100lvh;
+  min-height: calc(100vh + var(--overhang)); min-height: calc(100lvh + var(--overhang));
   overflow-x: hidden;
   overscroll-behavior: none; touch-action: manipulation;
   background: #ebe8e1; color: var(--ink);
@@ -21,11 +22,11 @@ body {
 
 .home-field {
   position: absolute; left: 0; top: 0; display: block;
-  width: 100%; height: 100vh; height: 100lvh;   /* large viewport: reaches under the mobile toolbars */
+  width: 100%; height: calc(100vh + var(--overhang)); height: calc(100lvh + var(--overhang));   /* reaches under the mobile toolbars */
 }
 
 .home-grain {
-  position: absolute; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh;
+  position: absolute; left: 0; top: 0; width: 100%; height: calc(100vh + var(--overhang)); height: calc(100lvh + var(--overhang));
   pointer-events: none; overflow: hidden;
   opacity: .22; mix-blend-mode: overlay;
   background-repeat: repeat; background-size: 180px 180px;
@@ -79,6 +80,8 @@ body {
 .edge-bottom { bottom: 0; }
 
 @media (max-width: 600px) {
+  :root { --overhang: 120px; }
+
   /* grain fades out where the field fades into the status-bar colour (js/home.js) */
   .home-grain {
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%);
