@@ -1,99 +1,97 @@
-# Portfolio Web
+# Projects Portfolio Website
 
-英文作品集靜態網站（純 HTML / CSS / JS，無需建置），可直接部署到 GitHub Pages。
+Portfolio of Cheng-An Wang: machine learning for architectural design, architectural text–image models, interactive GIS, urban data visualization and urban issue solutions.
 
-## 檔案結構
+A static site in plain HTML, CSS and JavaScript. No build step; it is published with GitHub Pages.
+
+## Structure
 
 ```
-index.html          首頁：熱場 → 風速 (CFD) → 綠覆率 輪替背景（游標 / 觸控互動）+ 顆粒，名字與 Work / About / Contact 三個玻璃按鈕
-work.html           作品索引（第一個精選作品為橫幅）
-about.html          簡介、學經歷、Code & Publications、技能
-contact.html        Email、LinkedIn、Portfolio / CV PDF
-project.html        作品詳細頁（依 ?id= 讀取 js/projects.js 的資料）
-css/style.css       基礎樣式
-css/home.css        首頁樣式（liquid glass 按鈕）
-css/editorial.css   內頁樣式（黑白編排；圖片灰階，hover / 手機點一下變彩色）
-js/projects.js      ★ 作品內容：新增 / 修改作品只改這個檔
-js/demo-data.js     範例地圖與圖表資料（示意用，請換成真實資料）
-js/home.js          首頁背景（熱場、風速、綠覆率、顆粒）
-js/work.js          作品索引邏輯
-js/tone.js          手機點選變彩色（第一下變色、第二下開啟）
-js/vt.js            換頁轉場：首頁↔內頁 名字標題接力 + 彩色褪成黑白；內頁之間柔焦溶接
-js/project.js       詳細頁邏輯（地圖、圖表、HF Space、影片、圖庫）
-assets/img/         圖片（目前為佔位圖）
-assets/video/       影片
-.nojekyll           讓 GitHub Pages 不經 Jekyll 處理
+index.html          Home: name and three frosted-glass buttons (Work / About / Contact)
+                    over a background that cycles thermal → wind speed (CFD) → green coverage,
+                    responds to cursor / touch, with film grain
+work.html           Project index (the first featured project is shown as a wide banner)
+about.html          Profile, education and experience, code and publications, skills
+contact.html        Email, LinkedIn, portfolio and CV PDFs
+project.html        Project detail page (reads ?id= from js/projects.js)
+css/style.css       Base styles
+css/home.css        Home page styles
+css/editorial.css   Inner page styles (black and white; images grayscale, colour on hover / tap)
+js/projects.js      Project content: edit this file to add or change projects
+js/demo-data.js     Illustrative map and chart data (replace with real data)
+js/home.js          Home background fields and grain
+js/work.js          Project index
+js/tone.js          Touch screens: first tap shows colour, second tap opens
+js/vt.js            Page transitions: home ↔ inner pages hand over name and title while colour
+                    drains to white; inner pages use a soft-focus dissolve
+js/project.js       Detail page (maps, charts, Hugging Face Space, video, gallery)
+assets/img/         Images (placeholders for now)
+assets/video/       Videos
+.nojekyll           Serve files as-is on GitHub Pages
 ```
 
-## 本機預覽
+## Local preview
 
-直接雙擊 `index.html` 可瀏覽大部分內容；3D YouBike 地圖需讀取 `data/` 檔案，必須用本機伺服器：
+Most pages open directly from disk. The 3D YouBike map reads files from `data/`, so use a local server:
 
 ```bash
 python -m http.server 8000
-# 開啟 http://localhost:8000
+# open http://localhost:8000
 ```
 
-## 臺中 YouBike 3D 六角網格（demos/youbike-hex/）
+Page transitions use cross-document View Transitions: Chrome, Edge and Safari 18.2+ animate; other browsers change page instantly. Reduced-motion settings turn the animations off.
 
-- 網頁載入時直接抓臺中市開放資料即時 API；失敗時改用 `data/youbike-taichung-snapshot.json`。
-- 網格：EPSG:3826、平頂六角、內接半徑 250 m，覆蓋臺中市界（10,779 格）。
-- 重建網格 / 更新快照（需 `pip install shapely pyproj`）：
+## Taichung YouBike 3D hexagon map (demos/youbike-hex/)
+
+- Loads Taichung City's live open-data API on page load; falls back to `data/youbike-taichung-snapshot.json` if that fails.
+- Grid: EPSG:3826, flat-top hexagons with a 250 m inscribed radius, covering the Taichung City boundary (10,779 cells).
+- Rebuild the grid / refresh the snapshot (requires `pip install shapely pyproj`):
 
   ```bash
   python scripts/build_taichung_hex.py
   ```
 
-## CARTO 底圖 API key
+## CARTO basemap API key
 
-`js/config.js` 的 `cartoKey` 會隨每次圖磚請求送出，屬公開資訊。請到 CARTO Basemaps dashboard 設定
-**website restrictions**，只允許 `<帳號>.github.io` 與 `localhost`，避免他人盜用額度。
+`cartoKey` in `js/config.js` is sent with every tile request, so it is public. In the CARTO Basemaps dashboard, set **website restrictions** to allow only `andrewwangarchnycu.github.io` and `localhost`.
 
-## 新增 / 修改作品
+## Adding or editing projects
 
-編輯 `js/projects.js` 的 `PROJECTS` 陣列，複製一個物件改內容即可。
+Edit the `PROJECTS` array in `js/projects.js`; copy an existing object and change its fields.
 
-- `sample: true` 會顯示「Sample」標籤，換成真實內容後刪掉此行。
-- `featured: true` 會排在最前面。
-- `category` 必須是 `CATEGORIES` 中的 key：`ml`、`text-image`、`gis`、`urban-viz`、`urban-solutions`。
-- 圖片放 `assets/img/`，在 `cover` 或 `gallery.images[].src` 填路徑。建議寬 1600px、WebP 或 JPG、單張 < 500 KB。
-- 影片：小檔 MP4 放 `assets/video/`；大檔建議上傳 YouTube 後貼網址（GitHub 單檔上限 100 MB）。
+- `sample: true` shows a "Sample" badge. Remove it once the content is real.
+- `featured: true` puts the project first.
+- `category` must be a key of `CATEGORIES`: `ml`, `text-image`, `gis`, `urban-viz`, `urban-solutions`.
+- Put images in `assets/img/` and reference them in `cover` or `gallery.images[].src`. About 1600 px wide, WebP or JPG, under 500 KB each.
+- Video: small MP4 files in `assets/video/`; for large files, upload to YouTube and use the link (GitHub's per-file limit is 100 MB).
 
-## 在網頁中展示 ML 模型（Hugging Face Spaces）
+## Showing an ML model (Hugging Face Spaces)
 
-GitHub Pages 只能放靜態檔案，無法執行 Python 模型。做法：
+GitHub Pages serves static files only and cannot run Python models. Instead:
 
-1. 在 <https://huggingface.co/new-space> 建立 Space，選 **Gradio**（或 Docker 搭配 FastAPI）。
-2. 上傳 `app.py`、`requirements.txt` 與模型權重（大檔用 Git LFS）。
-3. Space 上線後網址為 `https://<帳號>-<space名稱>.hf.space`。
-4. 填入 `js/projects.js` 該作品 `hf-space` 區塊的 `src`。
+1. Create a Space at <https://huggingface.co/new-space> using **Gradio** (or Docker with FastAPI).
+2. Upload `app.py`, `requirements.txt` and the model weights (use Git LFS for large files).
+3. Once running, the Space is at `https://<user>-<space-name>.hf.space`.
+4. Put that URL in the `src` of the project's `hf-space` block in `js/projects.js`.
 
-注意：免費 CPU Space 閒置會休眠，首次開啟需等待約 1 分鐘；GNN 推論若需 GPU，免費方案可能太慢，可改為展示預先計算的結果。
+Free CPU Spaces sleep when idle and take about a minute to wake. If GNN inference needs a GPU, consider showing precomputed results instead.
 
-## 部署到 GitHub Pages
+## Publishing
 
-1. 在 GitHub 建立新 repository：
-   - 名稱 `<帳號>.github.io` → 網址為 `https://<帳號>.github.io/`
-   - 其他名稱（例如 `portfolio`）→ 網址為 `https://<帳號>.github.io/portfolio/`
-2. 在此資料夾執行：
+The site is published from the `main` branch with GitHub Pages: **Settings → Pages → Deploy from a branch → `main` / `(root)`**. Every push to `main` updates the site within a minute or two.
 
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial portfolio"
-   git branch -M main
-   git remote add origin https://github.com/<帳號>/<repo>.git
-   git push -u origin main
-   ```
+Branches:
 
-3. GitHub repo → **Settings → Pages** → Source 選 **Deploy from a branch**，Branch 選 `main`、資料夾 `/ (root)` → Save。
-4. 約 1–2 分鐘後網站上線。之後每次 `git push` 都會自動更新。
+- `main`: the published site (monochrome editorial theme).
+- `theme/mono-editorial`: working branch for the same theme.
+- `theme/thermal-glass`: earlier glass theme with a graph-network background.
+- `theme/original`: the first white version.
 
-## 待替換清單
+## To do
 
-- [ ] `about.html`：個人簡介、學經歷；`contact.html`：LinkedIn
-- [ ] `assets/cv.pdf`：履歷
-- [ ] `assets/portfolio.pdf`：作品集 PDF（建議 < 20 MB）
-- [ ] `js/projects.js`：範例作品（`sample: true`）換成真實內容
-- [ ] `assets/img/`：佔位圖換成作品圖（PI-ST-GNN 可放論文圖：預測 vs 模擬 UTCI、訓練曲線、Pareto front、人行動線）
-- [ ] `js/demo-data.js`：範例地圖 / 圖表資料換成真實 GeoJSON
+- [ ] `about.html`: profile, education and experience; `contact.html`: LinkedIn
+- [ ] `assets/cv.pdf`: CV
+- [ ] `assets/portfolio.pdf`: portfolio PDF (ideally under 20 MB)
+- [ ] `js/projects.js`: replace sample projects (`sample: true`) with real work
+- [ ] `assets/img/`: replace placeholders with project images (for PI-ST-GNN: predicted vs simulated UTCI, training curves, Pareto front, pedestrian routes)
+- [ ] `js/demo-data.js`: replace illustrative map / chart data with real GeoJSON
