@@ -45,6 +45,7 @@ body {
   letter-spacing: -.02em;
   text-transform: uppercase;
   white-space: nowrap;
+  width: fit-content;   /* box = text, so the page transition scales it straight down into the running head */
 }
 
 .home-nav { display: flex; flex-wrap: wrap; gap: .75rem; }

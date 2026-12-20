@@ -193,9 +193,10 @@ h1, h2, h3 { font-weight: 500; letter-spacing: -.02em; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 820px) {
-  .ed-header .container { flex-wrap: wrap; gap: .4rem 1.2rem; }
-  .ed-header .brand { flex-basis: 100%; }
-  .ed-header .nav { gap: 1.2rem; margin-right: auto; }
+  /* grid, not a full-width flex item: the brand box stays the width of its text for the page transition */
+  .ed-header .container { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .4rem 1.2rem; }
+  .ed-header .brand { grid-column: 1 / -1; justify-self: start; margin-right: 0; }
+  .ed-header .nav { gap: 1.2rem; }
   .page-head { flex-direction: column; align-items: flex-start; }
   .feature-media { aspect-ratio: 4 / 3; }
   .feature-body { grid-template-columns: 1fr; gap: .5rem; }
