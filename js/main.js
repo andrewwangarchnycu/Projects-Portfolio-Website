@@ -22,26 +22,24 @@
     }).join("");
   }
 
-  function card(p) {
+  function card(p, i, wide) {
     const cat = CATEGORIES[p.category]?.label ?? p.category;
-    const tags = (p.tools || []).slice(0, 4).map(t => `<li>${esc(t)}</li>`).join("");
-    const badge = p.sample ? ` <span class="sample-badge">Sample</span>` : "";
+    const badge = p.sample ? `<span class="sample-badge">Sample</span>` : "";
     return `
-      <a class="card" href="project.html?id=${encodeURIComponent(p.id)}">
+      <a class="card${wide ? " wide" : ""}" href="project.html?id=${encodeURIComponent(p.id)}">
         <div class="card-media"><img src="${esc(p.cover)}" alt="" loading="lazy"></div>
         <div class="card-body">
-          <div class="card-cat">${esc(cat)} · ${esc(p.year)}${badge}</div>
+          <div class="card-meta mono"><span class="idx">${String(i + 1).padStart(2, "0")}</span><span>${esc(cat)}</span><span>${esc(p.year)}</span>${badge}</div>
           <h3>${esc(p.title)}</h3>
           <p>${esc(p.summary)}</p>
-          <ul class="tags">${tags}</ul>
         </div>
       </a>`;
   }
 
   function renderGrid() {
     const list = active === "all" ? ordered : ordered.filter(p => p.category === active);
-    grid.innerHTML = list.length ? list.map(card).join("") : `<p class="empty">No projects in this category yet.</p>`;
-    countEl.textContent = `${list.length} project${list.length === 1 ? "" : "s"}`;
+    grid.innerHTML = list.length ? list.map((p, i) => card(p, i, i === 0 && p.featured)).join("") : `<p class="empty">No projects in this category yet.</p>`;
+    countEl.textContent = `${String(list.length).padStart(2, "0")} / ${String(PROJECTS.length).padStart(2, "0")} projects`;
   }
 
   filtersEl.addEventListener("click", e => {

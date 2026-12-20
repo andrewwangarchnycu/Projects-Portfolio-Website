@@ -7,8 +7,9 @@
   <meta name="description" content="Portfolio of machine learning for architectural design, architectural text–image models, interactive GIS web maps, urban data visualization and urban issue solutions.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -16,44 +17,24 @@
 
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="index.html">Cheng-An Wang</a>
+      <a class="brand" href="index.html">Cheng-An Wang <span class="coord mono">Portfolio 2026</span></a>
       <nav class="nav" aria-label="Main">
-        <a href="#work">Work</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
+        <a href="#work"><span>01</span>Work</a>
+        <a href="#about"><span>02</span>About</a>
+        <a href="#contact"><span>03</span>Contact</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
-    <!-- ================= HERO ================= -->
-    <section class="hero">
-      <div class="container">
-        <h1>Designing climate-responsive cities with data and machine learning.</h1>
-        <p class="lead">
-          I am an architectural designer and researcher building computational tools that connect
-          building form, urban data and human comfort — from graph neural network surrogates to
-          interactive maps that help people understand their city.
-        </p>
-
-        <ul class="focus-list" aria-label="Focus areas">
-          <li><strong>ML for Architectural Design</strong><span>Surrogate models, optimization, performance-driven form</span></li>
-          <li><strong>Text–Image Models</strong><span>Generative and vision-language models for architecture</span></li>
-          <li><strong>Interactive GIS Web</strong><span>Web maps for exploring spatial data</span></li>
-          <li><strong>Urban Data Visualization</strong><span>Making city data legible</span></li>
-          <li><strong>Urban Issue Solutions</strong><span>Data-driven responses to urban problems</span></li>
-        </ul>
-      </div>
-    </section>
-
     <!-- ================= WORK ================= -->
     <section class="section" id="work">
       <div class="container">
-        <div class="section-head">
-          <h2>Selected Work</h2>
-          <p class="muted" id="work-count" aria-live="polite"></p>
+        <h2 class="sr-only">Work</h2>
+        <div class="index-bar">
+          <div class="filters" id="filters" role="group" aria-label="Filter projects by category"></div>
+          <p class="mono" id="work-count" aria-live="polite"></p>
         </div>
-        <div class="filters" id="filters" role="group" aria-label="Filter projects by category"></div>
         <div class="grid" id="project-grid"></div>
       </div>
     </section>
@@ -143,6 +124,7 @@
     <div class="container">© <span id="year"></span> Cheng-An Wang. All rights reserved.</div>
   </footer>
 
+  <script src="js/field.js"></script>
   <script src="js/projects.js"></script>
   <script src="js/main.js"></script>
 </body>
