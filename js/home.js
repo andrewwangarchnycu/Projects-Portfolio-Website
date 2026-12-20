@@ -1,10 +1,14 @@
-/* Home background
-   1. Thermal field: drifting heat / cool sources mapped to a UTCI-like ramp
-      (cold stress → neutral → strong heat stress), rendered small and upscaled = soft focus.
-   2. Pointer / touch: the cursor or finger carries its own heat source that eases after it,
-      warms up while moving and cools down when idle. A press adds a short burst.
-   3. Film grain: a static noise tile laid over everything (CSS overlay).
-   Reduced motion: a single static frame, no pointer heat. */
+/* Home background — three urban environmental fields that slowly morph into one another:
+   1. Thermal  : drifting heat / cool sources on a UTCI-like ramp (cold → neutral → heat stress).
+   2. Wind     : CFD-style wind-speed field. A steady breeze plus drifting vortices
+                 (divergence-free, from a stream function), coloured by speed,
+                 with white streaklines advected through the flow.
+   3. Greenery : green-coverage field, sand → light green → teal.
+   Each field holds for a few seconds, then cross-fades into the next.
+   Pointer / touch adds to whichever field is showing: heat, a swirl in the wind, or greenery.
+   It eases after the cursor, builds while moving and fades when idle; a press adds a short burst.
+   Fields are computed small and upscaled (soft focus); film grain is a CSS overlay.
+   Reduced motion: a single static thermal frame, no pointer effect. */
 (function () {
   const canvas = document.querySelector(".home-field");
   const ctx = canvas.getContext("2d");
@@ -23,119 +27,228 @@
     document.querySelector(".home-grain").style.backgroundImage = `url(${g.toDataURL()})`;
   })();
 
-  /* ---------- thermal field ---------- */
+  /* ---------- colour ramps ---------- */
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const RAMPS = {
+    thermal: [[0, "#2c58a0"], [.28, "#82b6de"], [.5, "#ece9e1"], [.74, "#f4a860"], [1, "#d64634"]],
+    wind:    [[0, "#2d5aa6"], [.25, "#4f9fd4"], [.45, "#7fd0cf"], [.62, "#bfe3a0"], [.78, "#f1df7d"], [.9, "#f3a35d"], [1, "#d8503c"]],
+    green:   [[0, "#ece6d8"], [.3, "#d4e2b8"], [.55, "#8fcaa3"], [.78, "#37a08e"], [1, "#156a60"]]
+  };
+  for (const k in RAMPS) RAMPS[k] = RAMPS[k].map(([t, h]) => [t, hex(h)]);
+  function ramp(stops, t) {
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    for (let i = 1; i < stops.length; i++) {
+      if (t <= stops[i][0]) {
+        const [t0, c0] = stops[i - 1], [t1, c1] = stops[i];
+        const k = (t - t0) / (t1 - t0);
+        return [c0[0] + (c1[0] - c0[0]) * k, c0[1] + (c1[1] - c0[1]) * k, c0[2] + (c1[2] - c0[2]) * k];
+      }
+    }
+    return stops[stops.length - 1][1];
+  }
+
+  /* ---------- sizes ---------- */
   const FW = 96, FH = 64;
   const small = document.createElement("canvas");
   small.width = FW; small.height = FH;
   const sctx = small.getContext("2d");
   const img = sctx.createImageData(FW, FH);
+  const buf = document.createElement("canvas");     // upscaled field at half resolution
+  const bctx = buf.getContext("2d");
+  let W = 1, H = 1, DPR = 1, A = 1;                 // A = H / W
 
-  const RAMP = [
-    [0.00, [44, 88, 160]],
-    [0.28, [130, 182, 222]],
-    [0.50, [236, 233, 225]],
-    [0.74, [244, 168, 96]],
-    [1.00, [214, 70, 52]]
-  ];
-  function ramp(t) {
-    t = t < 0 ? 0 : t > 1 ? 1 : t;
-    for (let i = 1; i < RAMP.length; i++) {
-      if (t <= RAMP[i][0]) {
-        const [t0, c0] = RAMP[i - 1], [t1, c1] = RAMP[i];
-        const k = (t - t0) / (t1 - t0);
-        return [c0[0] + (c1[0] - c0[0]) * k, c0[1] + (c1[1] - c0[1]) * k, c0[2] + (c1[2] - c0[2]) * k];
-      }
-    }
-    return RAMP[RAMP.length - 1][1];
+  /* ---------- pointer / touch ---------- */
+  const pt = { x: .5, y: .5, tx: .5, ty: .5, a: 0, target: 0, last: -1e9 };
+  function onPoint(e, boost) {
+    pt.tx = e.clientX / W; pt.ty = e.clientY / H;
+    if (pt.a < 0.01) { pt.x = pt.tx; pt.y = pt.ty; }
+    pt.target = boost ? 1.35 : Math.max(pt.target, 1);
+    pt.last = performance.now();
+  }
+  function stepPointer(now) {
+    if (now - pt.last > 1800) pt.target = 0;          // fade when idle
+    else if (pt.target > 1) pt.target -= 0.02;        // burst settles back
+    pt.x += (pt.tx - pt.x) * 0.07;
+    pt.y += (pt.ty - pt.y) * 0.07;
+    pt.a += (pt.target - pt.a) * (pt.target > pt.a ? 0.08 : 0.025);
+  }
+  // pointer bump in screen-normalised coordinates (u, v in 0..1), circular on screen
+  function bump(u, v, s) {
+    if (pt.a < 0.002) return 0;
+    const dx = u - pt.x, dy = (v - pt.y) * A;
+    return pt.a * Math.exp(-(dx * dx + dy * dy) / (s * s));
   }
 
-  // w > 0 hot, w < 0 cool. f = drift speed (≈1.8× the previous theme).
-  const sources = [
+  /* ---------- 1. thermal ---------- */
+  const heat = [
     { x: .22, y: .28, w: 1.00, s: .26, ax: .10, ay: .08, f: .00020, p: 0 },
     { x: .78, y: .66, w: .90, s: .30, ax: .09, ay: .09, f: .00016, p: 2 },
     { x: .56, y: .16, w: -.85, s: .28, ax: .08, ay: .10, f: .00023, p: 4 },
     { x: .30, y: .82, w: -.75, s: .32, ax: .11, ay: .06, f: .00018, p: 1 },
     { x: .94, y: .22, w: .60, s: .22, ax: .06, ay: .09, f: .00021, p: 3 }
   ];
-  function fieldAt(u, v, t) {
+  function thermal(u, v, t) {
     let val = 0;
-    for (const s of sources) {
+    for (const s of heat) {
       const sx = s.x + Math.sin(t * s.f + s.p) * s.ax;
       const sy = s.y + Math.cos(t * s.f * 1.3 + s.p) * s.ay;
       const dx = u - sx, dy = (v - sy) * 0.7;
       val += s.w * Math.exp(-(dx * dx + dy * dy) / (s.s * s.s));
     }
-    if (heat.a > 0.002) {
-      const dx = u - heat.x, dy = (v - heat.y) * (H / W);   // circular in screen space
-      val += 0.95 * heat.a * Math.exp(-(dx * dx + dy * dy) / (0.15 * 0.15));
-    }
+    val += 0.95 * bump(u, v, 0.15);
     return 0.5 + val * 0.5;
   }
 
-  /* ---------- pointer / touch heat ---------- */
-  const heat = { x: .5, y: .5, tx: .5, ty: .5, a: 0, target: 0, last: -1e9 };
-  function onPoint(e, boost) {
-    if (!W || !H) return;
-    heat.tx = e.clientX / W; heat.ty = e.clientY / H;
-    if (heat.a < 0.01) { heat.x = heat.tx; heat.y = heat.ty; }
-    heat.target = boost ? 1.35 : Math.max(heat.target, 1);
-    heat.last = performance.now();
+  /* ---------- 2. wind (stream function ψ = U·y + Σ Γ·exp(-r²/s²)) ---------- */
+  // coordinates: X = u, Y = v·A (both scaled by screen width, so the flow is isotropic)
+  const U = 1;
+  const vortices = [
+    { x: .25, y: .35, g: .085, s: .16, ax: .08, ay: .06, f: .00017, p: 0 },
+    { x: .55, y: .70, g: -.095, s: .18, ax: .07, ay: .07, f: .00014, p: 2 },
+    { x: .80, y: .30, g: .075, s: .14, ax: .06, ay: .08, f: .00019, p: 4 },
+    { x: .45, y: .15, g: -.06, s: .12, ax: .09, ay: .05, f: .00021, p: 1 },
+    { x: .12, y: .80, g: -.07, s: .15, ax: .05, ay: .06, f: .00016, p: 3 }
+  ];
+  const vel = [0, 0];
+  function wind(X, Y, t) {
+    let u = U, v = 0;
+    const add = (cx, cy, g, s) => {
+      const dx = X - cx, dy = Y - cy, s2 = s * s;
+      const e = g * Math.exp(-(dx * dx + dy * dy) / s2) * 2 / s2;
+      u += -dy * e;        // ∂ψ/∂y
+      v += dx * e;         // -∂ψ/∂x
+    };
+    for (const o of vortices) {
+      add(o.x + Math.sin(t * o.f + o.p) * o.ax, (o.y + Math.cos(t * o.f * 1.2 + o.p) * o.ay) * A, o.g, o.s);
+    }
+    if (pt.a > 0.002) add(pt.x, pt.y * A, 0.11 * pt.a, 0.09);   // pointer stirs a swirl
+    vel[0] = u; vel[1] = v;
+    return vel;
   }
-  function stepHeat(now) {
-    if (now - heat.last > 1800) heat.target = 0;              // cool down when idle
-    else if (heat.target > 1) heat.target -= 0.02;            // burst settles back
-    heat.x += (heat.tx - heat.x) * 0.07;
-    heat.y += (heat.ty - heat.y) * 0.07;
-    heat.a += (heat.target - heat.a) * (heat.target > heat.a ? 0.08 : 0.025);
+  const windT = (X, Y, t) => { const [u, v] = wind(X, Y, t); return (Math.hypot(u, v) - 0.35) / 1.3; };
+
+  /* ---------- 3. greenery ---------- */
+  const parks = [
+    { x: .18, y: .30, w: .75, s: .20, ax: .05, ay: .05, f: .00012, p: 0 },
+    { x: .62, y: .22, w: .55, s: .16, ax: .06, ay: .04, f: .00015, p: 2 },
+    { x: .82, y: .72, w: .80, s: .24, ax: .05, ay: .06, f: .00011, p: 4 },
+    { x: .40, y: .78, w: .50, s: .18, ax: .07, ay: .04, f: .00013, p: 1 },
+    { x: .48, y: .48, w: -.45, s: .22, ax: .04, ay: .05, f: .00014, p: 3 }   // dense built-up core
+  ];
+  function greenery(u, v, t) {
+    let val = 0.22;
+    for (const s of parks) {
+      const sx = s.x + Math.sin(t * s.f + s.p) * s.ax;
+      const sy = s.y + Math.cos(t * s.f * 1.3 + s.p) * s.ay;
+      const dx = u - sx, dy = (v - sy) * 0.7;
+      val += s.w * Math.exp(-(dx * dx + dy * dy) / (s.s * s.s));
+    }
+    val += 0.6 * bump(u, v, 0.13);
+    return val;
   }
 
-  /* ---------- sizes ---------- */
-  const buf = document.createElement("canvas");     // upscaled field at half resolution
-  const bctx = buf.getContext("2d");
-  let W = 0, H = 0, DPR = 1;
+  /* ---------- mode cycle ---------- */
+  const HOLD = 9000, FADE = 3000, STEP = HOLD + FADE, N = 3;
+  const smooth = x => x * x * (3 - 2 * x);
+  const weights = [1, 0, 0];
+  function setWeights(t) {
+    const k = Math.floor(t / STEP) % N, local = t % STEP;
+    weights.fill(0);
+    if (local < HOLD) { weights[k] = 1; return; }
+    const m = smooth((local - HOLD) / FADE);
+    weights[k] = 1 - m; weights[(k + 1) % N] = m;
+  }
 
+  /* ---------- streaklines ---------- */
+  const TRAIL = 12;
+  let parts = [];
+  function spawn(p, anywhere) {
+    p.x = anywhere ? Math.random() * W : -10 - Math.random() * 40;
+    p.y = Math.random() * H;
+    p.life = p.max = 80 + Math.random() * 140;
+    p.trail = [];
+    return p;
+  }
+  function buildParticles() {
+    const n = Math.round(Math.min(900, Math.max(220, (W * H) / 2200)));
+    parts = Array.from({ length: n }, () => spawn({}, true));
+  }
+  function drawParticles(t, alpha) {
+    const k = W * 0.0042;                               // flow units → px per frame
+    ctx.lineWidth = 1;
+    ctx.lineCap = "round";
+    for (const p of parts) {
+      const [u, v] = wind(p.x / W, (p.y / W), t);
+      p.x += u * k; p.y += v * k; p.life--;
+      p.trail.push(p.x, p.y);
+      if (p.trail.length > TRAIL * 2) p.trail.splice(0, 2);
+      if (p.life <= 0 || p.x > W + 20 || p.y < -20 || p.y > H + 20) { spawn(p, Math.random() < .5); continue; }
+      const tr = p.trail;
+      if (tr.length < 4) continue;
+      const fadeIn = Math.min(1, (p.max - p.life) / 20), fadeOut = Math.min(1, p.life / 20);
+      ctx.strokeStyle = `rgba(255,255,255,${0.55 * alpha * Math.min(fadeIn, fadeOut)})`;
+      ctx.beginPath();
+      ctx.moveTo(tr[0], tr[1]);
+      for (let i = 2; i < tr.length; i += 2) ctx.lineTo(tr[i], tr[i + 1]);
+      ctx.stroke();
+    }
+  }
+
+  /* ---------- render ---------- */
   function build() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     const r = canvas.getBoundingClientRect();           // CSS sizes it to the large viewport (edge to edge)
-    W = Math.max(1, r.width); H = Math.max(1, r.height);
+    W = Math.max(1, r.width); H = Math.max(1, r.height); A = H / W;
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     buf.width = Math.max(1, Math.round(W / 2)); buf.height = Math.max(1, Math.round(H / 2));
+    buildParticles();
   }
 
   function drawField(t) {
     const d = img.data;
+    const [wt, ww, wg] = weights;
     for (let j = 0; j < FH; j++) {
+      const v = j / (FH - 1);
       for (let i = 0; i < FW; i++) {
-        const c = ramp(fieldAt(i / (FW - 1), j / (FH - 1), t));
+        const u = i / (FW - 1);
+        let r = 0, g = 0, b = 0;
+        if (wt > 0.001) { const c = ramp(RAMPS.thermal, thermal(u, v, t)); r += c[0] * wt; g += c[1] * wt; b += c[2] * wt; }
+        if (ww > 0.001) { const c = ramp(RAMPS.wind, windT(u, v * A, t)); r += c[0] * ww; g += c[1] * ww; b += c[2] * ww; }
+        if (wg > 0.001) { const c = ramp(RAMPS.green, greenery(u, v, t)); r += c[0] * wg; g += c[1] * wg; b += c[2] * wg; }
         const o = (j * FW + i) * 4;
-        d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+        d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255;
       }
     }
     sctx.putImageData(img, 0, 0);
     bctx.imageSmoothingEnabled = true;
     bctx.imageSmoothingQuality = "high";
     bctx.drawImage(small, 0, 0, buf.width, buf.height);
-  }
-
-  function frame(t) {
-    stepHeat(performance.now());
-    drawField(t);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(buf, 0, 0, W, H);
   }
 
+  function frame(t) {
+    stepPointer(performance.now());
+    setWeights(t);
+    drawField(t);
+    if (weights[1] > 0.01) drawParticles(t, weights[1]);
+    else for (const p of parts) p.trail.length = 0;      // fresh trails next time the wind appears
+  }
+
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let last = 0, raf = 0;
-  function loop(t) {
+  let last = 0, raf = 0, t0 = null;
+  function loop(now) {
     raf = requestAnimationFrame(loop);
-    if (t - last < 33) return;   // ~30 fps
-    last = t;
-    frame(t);
+    if (now - last < 33) return;   // ~30 fps
+    last = now;
+    if (t0 === null) t0 = now;
+    frame(now - t0);
   }
   function start() {
     cancelAnimationFrame(raf);
-    if (reduce.matches) frame(0); else raf = requestAnimationFrame(loop);
+    if (reduce.matches) { weights.fill(0); weights[0] = 1; stepPointer(0); drawField(0); }
+    else raf = requestAnimationFrame(loop);
   }
 
   build(); start();
