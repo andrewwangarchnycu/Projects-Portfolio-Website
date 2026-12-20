@@ -15,7 +15,7 @@ css/home.css        首頁樣式（liquid glass 按鈕）
 css/editorial.css   內頁樣式（黑白編排；圖片灰階，hover / 手機點一下變彩色）
 js/projects.js      ★ 作品內容：新增 / 修改作品只改這個檔
 js/demo-data.js     範例地圖與圖表資料（示意用，請換成真實資料）
-js/home.js          首頁背景（熱場、風速流線、綠覆率、顆粒）
+js/home.js          首頁背景（熱場、風速、綠覆率、顆粒）
 js/work.js          作品索引邏輯
 js/tone.js          手機點選變彩色（第一下變色、第二下開啟）
 js/project.js       詳細頁邏輯（地圖、圖表、HF Space、影片、圖庫）

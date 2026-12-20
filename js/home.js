@@ -1,8 +1,7 @@
 /* Home background — three urban environmental fields that slowly morph into one another:
    1. Thermal  : drifting heat / cool sources on a UTCI-like ramp (cold → neutral → heat stress).
    2. Wind     : CFD-style wind-speed field. A steady breeze plus drifting vortices
-                 (divergence-free, from a stream function), coloured by speed,
-                 with white streaklines advected through the flow.
+                 (divergence-free, from a stream function), coloured by speed.
    3. Greenery : green-coverage field, sand → light green → teal.
    Each field holds for a few seconds, then cross-fades into the next.
    Pointer / touch adds to whichever field is showing: heat, a swirl in the wind, or greenery.
@@ -159,41 +158,6 @@
     weights[k] = 1 - m; weights[(k + 1) % N] = m;
   }
 
-  /* ---------- streaklines ---------- */
-  const TRAIL = 12;
-  let parts = [];
-  function spawn(p, anywhere) {
-    p.x = anywhere ? Math.random() * W : -10 - Math.random() * 40;
-    p.y = Math.random() * H;
-    p.life = p.max = 80 + Math.random() * 140;
-    p.trail = [];
-    return p;
-  }
-  function buildParticles() {
-    const n = Math.round(Math.min(900, Math.max(220, (W * H) / 2200)));
-    parts = Array.from({ length: n }, () => spawn({}, true));
-  }
-  function drawParticles(t, alpha) {
-    const k = W * 0.0042;                               // flow units → px per frame
-    ctx.lineWidth = 1;
-    ctx.lineCap = "round";
-    for (const p of parts) {
-      const [u, v] = wind(p.x / W, (p.y / W), t);
-      p.x += u * k; p.y += v * k; p.life--;
-      p.trail.push(p.x, p.y);
-      if (p.trail.length > TRAIL * 2) p.trail.splice(0, 2);
-      if (p.life <= 0 || p.x > W + 20 || p.y < -20 || p.y > H + 20) { spawn(p, Math.random() < .5); continue; }
-      const tr = p.trail;
-      if (tr.length < 4) continue;
-      const fadeIn = Math.min(1, (p.max - p.life) / 20), fadeOut = Math.min(1, p.life / 20);
-      ctx.strokeStyle = `rgba(255,255,255,${0.55 * alpha * Math.min(fadeIn, fadeOut)})`;
-      ctx.beginPath();
-      ctx.moveTo(tr[0], tr[1]);
-      for (let i = 2; i < tr.length; i += 2) ctx.lineTo(tr[i], tr[i + 1]);
-      ctx.stroke();
-    }
-  }
-
   /* ---------- render ---------- */
   function build() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -202,7 +166,6 @@
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     buf.width = Math.max(1, Math.round(W / 2)); buf.height = Math.max(1, Math.round(H / 2));
-    buildParticles();
   }
 
   function drawField(t) {
@@ -232,8 +195,6 @@
     stepPointer(performance.now());
     setWeights(t);
     drawField(t);
-    if (weights[1] > 0.01) drawParticles(t, weights[1]);
-    else for (const p of parts) p.trail.length = 0;      // fresh trails next time the wind appears
   }
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
