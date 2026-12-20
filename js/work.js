@@ -1,7 +1,6 @@
-/* Work page: category filters + editorial project index */
+/* Work page: editorial project index */
 (function () {
   const grid = document.getElementById("project-grid");
-  const filtersEl = document.getElementById("filters");
   const countEl = document.getElementById("work-count");
   document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -10,17 +9,6 @@
 
   const ordered = [...PROJECTS].sort((a, b) =>
     (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || String(b.year).localeCompare(String(a.year)));
-
-  const keys = ["all", ...Object.keys(CATEGORIES)];
-  const params = new URLSearchParams(location.search);
-  let active = keys.includes(params.get("c")) ? params.get("c") : "all";
-
-  function renderFilters() {
-    filtersEl.innerHTML = keys.map(k => {
-      const label = k === "all" ? "All" : CATEGORIES[k].label;
-      return `<button type="button" class="filter-btn" data-key="${k}" aria-pressed="${k === active}">${esc(label)}</button>`;
-    }).join("");
-  }
 
   const href = p => `project.html?id=${encodeURIComponent(p.id)}`;
   const catOf = p => CATEGORIES[p.category]?.label ?? p.category;
@@ -56,27 +44,15 @@
   }
 
   function renderGrid() {
-    const list = active === "all" ? ordered : ordered.filter(p => p.category === active);
-    if (!list.length) { grid.innerHTML = `<p class="empty">No projects in this category yet.</p>`; }
+    const list = ordered;
+    if (!list.length) { grid.innerHTML = `<p class="empty">No projects yet.</p>`; }
     else {
       const head = list[0].featured ? feature(list[0], 0) : "";
       const rest = (head ? list.slice(1) : list).map((p, i) => card(p, i + (head ? 1 : 0))).join("");
       grid.innerHTML = head + (rest ? `<div class="ed-grid">${rest}</div>` : "");
     }
-    countEl.textContent = `${pad(list.length)} / ${pad(PROJECTS.length)}`;
+    countEl.textContent = `${pad(list.length)} Projects`;
   }
 
-  filtersEl.addEventListener("click", e => {
-    const btn = e.target.closest(".filter-btn");
-    if (!btn) return;
-    active = btn.dataset.key;
-    const url = new URL(location.href);
-    if (active === "all") url.searchParams.delete("c"); else url.searchParams.set("c", active);
-    history.replaceState(null, "", url);
-    renderFilters();
-    renderGrid();
-  });
-
-  renderFilters();
   renderGrid();
 })();

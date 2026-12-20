@@ -6,7 +6,7 @@
 
 ```
 index.html          首頁：熱場 → 風速 (CFD) → 綠覆率 輪替背景（游標 / 觸控互動）+ 顆粒，名字與 Work / About / Contact 三個玻璃按鈕
-work.html           作品索引（類別篩選；第一個精選作品為橫幅）
+work.html           作品索引（第一個精選作品為橫幅）
 about.html          簡介、學經歷、Code & Publications、技能
 contact.html        Email、LinkedIn、Portfolio / CV PDF
 project.html        作品詳細頁（依 ?id= 讀取 js/projects.js 的資料）

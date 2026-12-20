@@ -18,7 +18,6 @@
 
   const cat = CATEGORIES[p.category];
   document.title = `${p.title} — ${document.title.split("—").pop().trim()}`;
-  document.getElementById("back-link").href = `work.html?c=${encodeURIComponent(p.category)}`;
 
   /* ---------- Header + text ---------- */
   const meta = [
