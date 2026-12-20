@@ -32,9 +32,9 @@ body {
 .home-name {
   margin: 0 0 clamp(1.6rem, 4vh, 2.6rem);
   font-weight: 300;
-  font-size: clamp(3.2rem, 11vw, 10rem);
-  line-height: .9;
-  letter-spacing: -.045em;
+  font-size: clamp(1.07rem, 3.67vw, 3.33rem);
+  line-height: 1;
+  letter-spacing: -.02em;
   text-transform: uppercase;
 }
 
@@ -80,7 +80,7 @@ body {
 .glass-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 @media (max-width: 600px) {
-  .home-name { font-size: clamp(3rem, 17vw, 5.5rem); }
+  .home-name { font-size: clamp(1rem, 5.67vw, 1.83rem); }
   .glass-btn { padding: .72rem 1.3rem; font-size: 1rem; }
 }
 
