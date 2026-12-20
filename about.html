@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About — Cheng-An Wang</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/editorial.css">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="ed-header">
+    <div class="container">
+      <a class="brand" href="index.html">Cheng-An Wang</a>
+      <nav class="nav" aria-label="Main">
+        <a href="work.html">Work</a>
+        <a href="about.html" aria-current="page">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <span class="folio" aria-hidden="true">02</span>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <div class="page-head">
+      <h1 class="display">About.</h1>
+    </div>
+
+    <section class="ed-row">
+      <h2 class="ed-label">Profile</h2>
+      <div class="about-text">
+        <p>
+          Replace this paragraph with a short bio: your background in architecture, what drew you
+          to computation and urban data, and the questions that drive your work.
+        </p>
+        <p>
+          My recent research develops a physics-informed spatio-temporal graph neural network that
+          predicts outdoor heat stress from building morphology, turning slow microclimate
+          simulation into near-real-time design feedback.
+        </p>
+      </div>
+    </section>
+
+    <section class="ed-row">
+      <h2 class="ed-label">Education &amp; Experience</h2>
+      <ul class="timeline">
+        <li><div class="when">2024 – 2026</div>M.S. in Architecture — University name</li>
+        <li><div class="when">2019 – 2024</div>B.Arch. — University name</li>
+        <li><div class="when">2023</div>Internship — Studio / Lab name</li>
+      </ul>
+    </section>
+
+    <section class="ed-row">
+      <h2 class="ed-label">Code &amp; Publications</h2>
+      <dl class="contact-list">
+        <div>
+          <dt>ORCID</dt>
+          <dd><a href="https://orcid.org/0009-0004-2592-5840" rel="noopener">orcid.org/0009-0004-2592-5840</a></dd>
+        </div>
+        <div>
+          <dt>GitHub</dt>
+          <dd><a href="https://github.com/andrewwangarchnycu" rel="noopener">github.com/andrewwangarchnycu</a></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="ed-row">
+      <h2 class="ed-label">Skills</h2>
+      <div class="skills">
+        <div><h3>Machine Learning</h3><p>Python, PyTorch, PyTorch Geometric, Diffusion models, Vision-language models</p></div>
+        <div><h3>Design &amp; Simulation</h3><p>Rhino, Grasshopper, Ladybug Tools, Radiance, EnergyPlus</p></div>
+        <div><h3>GIS &amp; Web</h3><p>QGIS, ArcGIS, Leaflet, GeoJSON, JavaScript, FastAPI</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container"><span>© <span id="year"></span> Cheng-An Wang</span><a href="index.html">Index</a></div>
+  </footer>
+
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

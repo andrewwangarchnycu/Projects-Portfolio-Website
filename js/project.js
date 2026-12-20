@@ -12,13 +12,13 @@
   const p = ordered[idx];
 
   if (!p) {
-    root.innerHTML = `<div class="project-head"><h1>Project not found</h1><p><a href="index.html#work">Back to all work</a></p></div>`;
+    root.innerHTML = `<div class="project-head"><h1>Project not found</h1><p><a href="work.html">Back to all work</a></p></div>`;
     return;
   }
 
   const cat = CATEGORIES[p.category];
   document.title = `${p.title} — ${document.title.split("—").pop().trim()}`;
-  document.getElementById("back-link").href = `index.html?c=${encodeURIComponent(p.category)}#work`;
+  document.getElementById("back-link").href = `work.html?c=${encodeURIComponent(p.category)}`;
 
   /* ---------- Header + text ---------- */
   const meta = [
@@ -34,7 +34,7 @@
       <p class="summary">${esc(p.summary)}</p>
       <dl class="meta">${meta}</dl>
     </header>
-    <div class="hero-img"><img src="${esc(p.cover)}" alt="${esc(p.title)} cover image"></div>
+    <div class="hero-img tone"><img src="${esc(p.cover)}" alt="${esc(p.title)} cover image"></div>
     <div class="prose">${sections}</div>
     <div id="demos"></div>
     ${(p.links || []).length ? `
@@ -86,7 +86,7 @@
 
     gallery(d) {
       return `<section class="block"><h2>${esc(d.title)}</h2><div class="gallery">
-        ${d.images.map(im => `<figure><img src="${esc(im.src)}" alt="${esc(im.alt || "")}" loading="lazy">${im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ""}</figure>`).join("")}
+        ${d.images.map(im => `<figure class="tone"><img src="${esc(im.src)}" alt="${esc(im.alt || "")}" loading="lazy">${im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ""}</figure>`).join("")}
       </div></section>`;
     },
 
