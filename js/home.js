@@ -59,7 +59,8 @@
   /* ---------- pointer / touch ---------- */
   const pt = { x: .5, y: .5, tx: .5, ty: .5, a: 0, target: 0, last: -1e9 };
   function onPoint(e, boost) {
-    pt.tx = e.clientX / W; pt.ty = e.clientY / H;
+    const r = canvas.getBoundingClientRect();           // canvas scrolls with the page, not fixed
+    pt.tx = (e.clientX - r.left) / W; pt.ty = (e.clientY - r.top) / H;
     if (pt.a < 0.01) { pt.x = pt.tx; pt.y = pt.ty; }
     pt.target = boost ? 1.35 : Math.max(pt.target, 1);
     pt.last = performance.now();

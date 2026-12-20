@@ -1,34 +1,39 @@
-/* Home: full-screen thermal field + film grain (js/home.js), name + three liquid-glass buttons.
-   Edge to edge on phones: drawn under the notch / home indicator and the browser bars. */
+/* Home: full-screen thermal field + film grain (js/home.js), name + three frosted-glass buttons.
+   Edge to edge on phones: iOS Safari clips position:fixed content at its toolbars but draws normal
+   page content behind them, so the field and grain are absolutely positioned in the page and sized
+   to the large viewport, not fixed. */
 :root {
   --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --ink: #111;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
-html { background: #e9e7e2; }
+html, body { margin: 0; }
+html { background: #b7c9cf; }
 body {
+  position: relative;
+  min-height: 100vh; min-height: 100lvh;
+  overflow-x: hidden;
   overscroll-behavior: none; touch-action: manipulation;
-  background: #e9e7e2; color: var(--ink);
+  background: #b7c9cf; color: var(--ink);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
-  overflow: hidden;
 }
 
 .home-field {
-  position: fixed; left: 0; top: 0; display: block;
-  width: 100vw; height: 100vh; height: 100lvh;   /* large viewport: stays full when mobile bars hide */
+  position: absolute; left: 0; top: 0; display: block;
+  width: 100%; height: 100vh; height: 100lvh;   /* large viewport: reaches under the mobile toolbars */
 }
 
 .home-grain {
-  position: fixed; inset: -50%; pointer-events: none;
+  position: absolute; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh;
+  pointer-events: none; overflow: hidden;
   opacity: .22; mix-blend-mode: overlay;
   background-repeat: repeat; background-size: 180px 180px;
 }
 
 .home-main {
   position: relative; z-index: 1;
-  min-height: 100%; min-height: 100dvh;
+  min-height: 100vh; min-height: 100dvh;
   display: flex; flex-direction: column; justify-content: flex-end;
   padding:
     max(clamp(1.5rem, 5vw, 4.5rem), env(safe-area-inset-top))
