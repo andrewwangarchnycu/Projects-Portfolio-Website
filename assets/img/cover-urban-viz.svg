@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="Urban Data Visualization placeholder">
+  <rect width="1600" height="1000" fill="#f6f7f8"/>
+  <g fill="none" stroke="#d5dbe3" stroke-width="2"><path d="M200 860 V620 M300 860 V520 M400 860 V700 M500 860 V430 M600 860 V580" stroke-width="40"/><path d="M1000 300 L1120 220 L1240 260 L1360 160 L1480 200" stroke-width="4"/></g>
+  <text x="800" y="480" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="52" font-weight="700" fill="#4a4a4a">Urban Data Visualization</text>
+  <text x="800" y="545" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="30" fill="#8a8a8a">Replace with project image</text>
+</svg>

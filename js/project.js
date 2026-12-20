@@ -1,0 +1,257 @@
+/* Project detail page: renders one project from PROJECTS by ?id= */
+(function () {
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  const root = document.getElementById("project");
+  const id = new URLSearchParams(location.search).get("id");
+
+  const ordered = [...PROJECTS].sort((a, b) =>
+    (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || String(b.year).localeCompare(String(a.year)));
+  const idx = ordered.findIndex(p => p.id === id);
+  const p = ordered[idx];
+
+  if (!p) {
+    root.innerHTML = `<div class="project-head"><h1>Project not found</h1><p><a href="index.html#work">Back to all work</a></p></div>`;
+    return;
+  }
+
+  const cat = CATEGORIES[p.category];
+  document.title = `${p.title} — ${document.title.split("—").pop().trim()}`;
+  document.getElementById("back-link").href = `index.html?c=${encodeURIComponent(p.category)}#work`;
+
+  /* ---------- Header + text ---------- */
+  const meta = [
+    ["Year", p.year], ["Role", p.role], ["Team", p.team], ["Tools", (p.tools || []).join(", ")]
+  ].filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
+
+  const sections = (p.sections || []).map(s => `<h2>${esc(s.heading)}</h2>${s.body}`).join("");
+
+  root.innerHTML = `
+    <header class="project-head">
+      <p class="eyebrow">${esc(cat?.label ?? p.category)}${p.sample ? ` <span class="sample-badge">Sample content</span>` : ""}</p>
+      <h1>${esc(p.title)}</h1>
+      <p class="summary">${esc(p.summary)}</p>
+      <dl class="meta">${meta}</dl>
+    </header>
+    <div class="hero-img"><img src="${esc(p.cover)}" alt="${esc(p.title)} cover image"></div>
+    <div class="prose">${sections}</div>
+    <div id="demos"></div>
+    ${(p.links || []).length ? `
+      <section class="block"><h2>Links</h2>
+        <ul class="link-list">${p.links.map(l => `<li><a class="btn" href="${esc(l.url)}" rel="noopener">${esc(l.label)} ↗</a></li>`).join("")}</ul>
+      </section>` : ""}
+  `;
+
+  /* ---------- Demo blocks ---------- */
+  const demosEl = document.getElementById("demos");
+  const placeholder = (title, hint) =>
+    `<div class="placeholder"><div><strong>${title}</strong>${hint}</div></div>`;
+
+  const renderers = {
+    stats(d) {
+      return `<section class="block"><h2>${esc(d.title)}</h2>
+        <div class="stats">${d.items.map(i => `<div class="stat"><div class="stat-value">${esc(i.value)}</div><div class="stat-label">${esc(i.label)}</div></div>`).join("")}</div>
+        ${d.note ? `<p class="caption">${esc(d.note)}</p>` : ""}</section>`;
+    },
+
+    process(d) {
+      return `<section class="block"><h2>${esc(d.title)}</h2>
+        <ol class="process">${d.steps.map(s => `<li><strong>${esc(s.title)}</strong><span>${esc(s.text)}</span></li>`).join("")}</ol></section>`;
+    },
+
+    "hf-space"(d) {
+      const body = d.src
+        ? `<div class="embed-frame"><iframe src="${esc(d.src)}" title="${esc(d.title)}" loading="lazy" style="height:${Number(d.height) || 720}px"
+             allow="accelerometer; clipboard-write; encrypted-media; gyroscope; web-share" referrerpolicy="no-referrer"></iframe></div>
+           <p class="caption">${esc(d.caption || "")} <a href="${esc(d.src)}" target="_blank" rel="noopener">Open in a new tab ↗</a> — the Space may take a minute to wake up.</p>`
+        : placeholder("Interactive model demo coming soon",
+            `Deploy the model to Hugging Face Spaces, then set <code>src</code> in <code>js/projects.js</code>.`);
+      return `<section class="block"><h2>${esc(d.title)}</h2>${body}</section>`;
+    },
+
+    video(d) {
+      let body;
+      if (!d.src) {
+        body = placeholder("Video coming soon", `Add an MP4 under <code>assets/video/</code> or a YouTube link in <code>js/projects.js</code>.`);
+      } else {
+        const yt = d.src.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{11})/);
+        body = yt
+          ? `<div class="embed-frame video"><iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="${esc(d.title)}" loading="lazy" allowfullscreen
+               allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"></iframe></div>`
+          : `<div class="embed-frame video"><video src="${esc(d.src)}" controls preload="metadata" playsinline></video></div>`;
+      }
+      return `<section class="block"><h2>${esc(d.title)}</h2>${body}${d.caption ? `<p class="caption">${esc(d.caption)}</p>` : ""}</section>`;
+    },
+
+    gallery(d) {
+      return `<section class="block"><h2>${esc(d.title)}</h2><div class="gallery">
+        ${d.images.map(im => `<figure><img src="${esc(im.src)}" alt="${esc(im.alt || "")}" loading="lazy">${im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ""}</figure>`).join("")}
+      </div></section>`;
+    },
+
+    embed(d) {
+      return `<section class="block"><h2>${esc(d.title)}</h2>
+        <div class="embed-frame"><iframe src="${esc(d.src)}" title="${esc(d.title)}" loading="lazy" style="height:${Number(d.height) || 680}px" allowfullscreen></iframe></div>
+        <p class="caption">${esc(d.caption || "")} <a href="${esc(d.src)}" target="_blank" rel="noopener">Open full screen ↗</a></p></section>`;
+    },
+
+    map(d, i) {
+      return `<section class="block"><h2>${esc(d.title)} <span class="sample-badge">Illustrative data</span></h2>
+        <div class="map" id="map-${i}" data-dataset="${esc(d.dataset)}" role="region" aria-label="${esc(d.title)} interactive map"></div>
+        ${d.caption ? `<p class="caption">${esc(d.caption)}</p>` : ""}</section>`;
+    },
+
+    chart(d, i) {
+      return `<section class="block"><h2>${esc(d.title)}</h2><div id="chart-${i}" data-dataset="${esc(d.dataset)}"></div>
+        ${d.caption ? `<p class="caption">${esc(d.caption)}</p>` : ""}</section>`;
+    }
+  };
+
+  const demos = p.demos || [];
+  demosEl.innerHTML = demos.map((d, i) => (renderers[d.type] ? renderers[d.type](d, i) : "")).join("");
+  demos.forEach((d, i) => {
+    if (d.type === "map") initMap(document.getElementById(`map-${i}`));
+    if (d.type === "chart") initBarChart(document.getElementById(`chart-${i}`));
+  });
+
+  /* ---------- Pager ---------- */
+  const prev = ordered[idx - 1], next = ordered[idx + 1];
+  document.getElementById("pager").innerHTML =
+    (prev ? `<a class="prev" href="project.html?id=${encodeURIComponent(prev.id)}"><small>← Previous</small><span>${esc(prev.title)}</span></a>` : "") +
+    (next ? `<a class="next" href="project.html?id=${encodeURIComponent(next.id)}"><small>Next →</small><span>${esc(next.title)}</span></a>` : "");
+
+  /* =========================================================
+     Map — Leaflet choropleth (sequential blue) + point layer
+     ========================================================= */
+  function initMap(el) {
+    if (!el) return;
+    if (typeof L === "undefined") {
+      el.outerHTML = placeholder("Map could not load", "Check your internet connection (Leaflet loads from a CDN).");
+      return;
+    }
+    const data = DEMO_DATA[el.dataset.dataset];
+    if (!data) return;
+
+    const breaks = [0, 4, 7, 10, 13];                       // lower bounds
+    const colors = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"];
+    const colorFor = v => colors[breaks.filter(b => v >= b).length - 1];
+
+    const map = L.map(el, { scrollWheelZoom: false });
+    const cartoKey = (window.SITE_CONFIG || {}).cartoKey;
+    L.tileLayer(cartoKey
+      ? `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(cartoKey)}`
+      : "https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' +
+        (cartoKey ? ' &copy; <a href="https://carto.com/attributions">CARTO</a>' : ""),
+      subdomains: "abcd", maxZoom: 19
+    }).addTo(map);
+
+    const baseStyle = f => ({ fillColor: colorFor(f.properties.green), fillOpacity: 0.85, color: "#ffffff", weight: 2 });
+    const zones = L.geoJSON(data, {
+      style: baseStyle,
+      onEachFeature: (f, layer) => {
+        const pr = f.properties;
+        layer.bindTooltip(
+          `<strong>${esc(pr.name)}</strong><br>${pr.green} m² green space / resident<br>${pr.population.toLocaleString()} residents`,
+          { sticky: true });
+        layer.on({
+          mouseover: e => { e.target.setStyle({ weight: 3, color: "#191919" }); e.target.bringToFront(); },
+          mouseout: e => zones.resetStyle(e.target)
+        });
+      }
+    }).addTo(map);
+
+    const parks = L.layerGroup(DEMO_DATA.parks.map(pk =>
+      L.circleMarker([pk.lat, pk.lng], { radius: 7, color: "#ffffff", weight: 2, fillColor: "#f47230", fillOpacity: 1 })
+        .bindTooltip(esc(pk.name))));
+    parks.addTo(map);
+
+    L.control.layers(null, { "Green space per resident": zones, "Parks": parks }, { collapsed: false }).addTo(map);
+
+    const legend = L.control({ position: "bottomleft" });
+    legend.onAdd = () => {
+      const div = L.DomUtil.create("div", "map-legend");
+      div.innerHTML = `<div class="ttl">m² green space / resident</div>` +
+        colors.map((c, i) => `<div class="row"><i style="background:${c}"></i>${breaks[i]}${breaks[i + 1] ? "–" + breaks[i + 1] : "+"}</div>`).join("") +
+        `<div class="row" style="margin-top:.3rem"><i style="background:#f47230;border-radius:50%;width:12px"></i>Park</div>`;
+      return div;
+    };
+    legend.addTo(map);
+    map.fitBounds(zones.getBounds(), { padding: [20, 20] });
+  }
+
+  /* =========================================================
+     Chart — single-series horizontal bar chart (SVG)
+     ========================================================= */
+  function initBarChart(el) {
+    if (!el) return;
+    const ds = DEMO_DATA[el.dataset.dataset];
+    if (!ds) return;
+    const rows = [...ds.rows].sort((a, b) => b.value - a.value);
+
+    const W = Math.max(320, (el.clientWidth || 640) - 46), rowH = 30, barH = 16, left = 72, right = 24, top = 22, bottom = 30;
+    const H = top + rows.length * rowH + bottom;
+    const max = Math.ceil(Math.max(...rows.map(r => r.value), ds.target || 0) / 5) * 5;
+    const x = v => left + (v / max) * (W - left - right);
+    const ticks = Array.from({ length: max / 5 + 1 }, (_, i) => i * 5);
+    const r = 4;
+
+    const barPath = (x0, y, x1) => {
+      const w = Math.max(x1 - x0, r);
+      return `M${x0},${y} H${x0 + w - r} Q${x0 + w},${y} ${x0 + w},${y + r} V${y + barH - r} Q${x0 + w},${y + barH} ${x0 + w - r},${y + barH} H${x0} Z`;
+    };
+
+    const svg = `
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart: ${esc(ds.unit)} by zone, sorted high to low">
+        ${ticks.map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 6}" y2="${H - bottom}" stroke="var(--grid)" stroke-width="1"/>
+          <text x="${x(t)}" y="${H - bottom + 18}" text-anchor="middle">${t}</text>`).join("")}
+        <line x1="${left}" x2="${left}" y1="${top - 6}" y2="${H - bottom}" stroke="var(--axis)" stroke-width="1"/>
+        ${rows.map((d, i) => {
+          const y = top + i * rowH + (rowH - barH) / 2;
+          return `<g class="bar-group" tabindex="0" data-label="${esc(d.label)}" data-value="${d.value}" data-cx="${x(d.value)}" data-cy="${y}">
+            <rect class="bar-hit" x="0" y="${top + i * rowH}" width="${W}" height="${rowH}"/>
+            <path class="bar" d="${barPath(left, y, x(d.value))}"/>
+            <text x="${left - 10}" y="${y + barH / 2 + 4}" text-anchor="end" style="fill:var(--text-primary)">${esc(d.label)}</text>
+          </g>`;
+        }).join("")}
+        ${ds.target ? `<line class="ref-line" x1="${x(ds.target)}" x2="${x(ds.target)}" y1="${top - 10}" y2="${H - bottom}"/>
+          <text class="ref-label" x="${x(ds.target) + 6}" y="${top - 10}">Target ${ds.target}</text>` : ""}
+      </svg>`;
+
+    const table = `<details><summary>Show data table</summary><table>
+      <thead><tr><th>Zone</th><th class="num">${esc(ds.unit)}</th><th>Meets target</th></tr></thead>
+      <tbody>${rows.map(d => `<tr><td>${esc(d.label)}</td><td class="num">${d.value.toFixed(1)}</td><td>${d.value >= ds.target ? "Yes" : "No"}</td></tr>`).join("")}</tbody>
+    </table></details>`;
+
+    const below = rows.filter(d => d.value < ds.target).length;
+    el.innerHTML = `<div class="viz-root">
+        <h3>Public green space per resident, by zone <span class="sample-badge">Illustrative data</span></h3>
+        <p class="sub">${esc(ds.unit)} · ${below} of ${rows.length} zones fall below the ${ds.target} m² target (dashed line)</p>
+        ${svg}
+        <div class="viz-tooltip" role="status"></div>
+        ${table}
+      </div>`;
+
+    const vizRoot = el.querySelector(".viz-root");
+    const tip = el.querySelector(".viz-tooltip");
+    const svgEl = el.querySelector("svg");
+
+    const show = g => {
+      const sx = svgEl.getBoundingClientRect().width / W;
+      const svgBox = svgEl.getBoundingClientRect(), rootBox = vizRoot.getBoundingClientRect();
+      const v = Number(g.dataset.value);
+      tip.innerHTML = `<strong>${esc(g.dataset.label)}</strong><br>${v.toFixed(1)} ${esc(ds.unit)} · ${v >= ds.target ? "meets" : "below"} target`;
+      tip.style.left = `${svgBox.left - rootBox.left + Number(g.dataset.cx) * sx}px`;
+      tip.style.top = `${svgBox.top - rootBox.top + Number(g.dataset.cy) * sx}px`;
+      tip.classList.add("show");
+    };
+    const hide = () => tip.classList.remove("show");
+    el.querySelectorAll(".bar-group").forEach(g => {
+      g.addEventListener("mouseenter", () => show(g));
+      g.addEventListener("focus", () => show(g));
+      g.addEventListener("mouseleave", hide);
+      g.addEventListener("blur", hide);
+    });
+  }
+})();

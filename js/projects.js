@@ -1,0 +1,365 @@
+/* =========================================================
+   PORTFOLIO CONTENT
+   Edit this file to add / change projects. No HTML edits needed.
+
+   Project fields
+   --------------
+   id        unique, URL-safe (used in project.html?id=...)
+   sample    true = placeholder content, shows a "Sample" badge. Remove when real.
+   featured  true = listed first
+   category  one of the keys in CATEGORIES
+   cover     card + hero image path
+   sections  [{ heading, body }]  body may contain HTML
+   demos     list of blocks shown after the text. Types:
+             { type: "stats",    title, items: [{ value, label }] }
+             { type: "process",  title, steps: [{ title, text }] }
+             { type: "hf-space", title, src: "https://<user>-<space>.hf.space", height }
+             { type: "video",    title, src: "assets/video/x.mp4" or YouTube URL, caption }
+             { type: "gallery",  title, images: [{ src, alt, caption }] }
+             { type: "map",      title, dataset: "districts", caption }
+             { type: "chart",    title, dataset: "greenspace", caption }
+   links     [{ label, url }]
+   ========================================================= */
+
+const CATEGORIES = {
+  "ml": {
+    label: "ML for Architectural Design",
+    short: "Machine learning models as design and performance tools"
+  },
+  "text-image": {
+    label: "Architectural Text–Image Models",
+    short: "Generative and vision-language models for architecture"
+  },
+  "gis": {
+    label: "Interactive GIS Web",
+    short: "Web maps for exploring spatial data"
+  },
+  "urban-viz": {
+    label: "Urban Data Visualization",
+    short: "Making city data legible"
+  },
+  "urban-solutions": {
+    label: "Urban Issue Solutions",
+    short: "Data-driven responses to urban problems"
+  }
+};
+
+const PROJECTS = [
+  /* ------------------------------------------------------------------ */
+  {
+    id: "pi-st-gnn",
+    featured: true,
+    category: "ml",
+    title: "Physics-Informed Spatio-Temporal GNN for Urban Thermal Comfort",
+    year: "2026",
+    role: "Researcher — Master's thesis",
+    team: "Individual",
+    tools: ["PyTorch", "PyTorch Geometric", "Ladybug Tools", "Radiance", "EnergyPlus", "OpenStreetMap", "FastAPI", "Grasshopper", "NSGA-II"],
+    cover: "assets/img/cover-ml.svg",
+    summary:
+      "A graph neural network surrogate that predicts full-field, hourly UTCI heat stress from building morphology in near real time — replacing slow microclimate simulation and driving multi-objective optimization of building layouts and thermally comfortable walkways.",
+    sections: [
+      {
+        heading: "Problem",
+        body:
+          "<p>Taiwan's cities sit in a hot-humid subtropical climate where summer humidity suppresses evaporative cooling and keeps outdoor pedestrian heat stress persistently high. High-fidelity tools such as CFD and Ladybug Tools are too slow for early-stage design, so microclimate is usually checked <em>after</em> the design is fixed.</p>" +
+          "<p>Three gaps motivated this work:</p>" +
+          "<ul>" +
+          "<li><strong>Latency</strong> — simulation confines thermal assessment to post-hoc verification instead of design iteration.</li>" +
+          "<li><strong>Averaging</strong> — morphology optimization usually targets a site-wide average and ignores pedestrians' dynamic exposure along their routes.</li>" +
+          "<li><strong>External validity</strong> — surrogate models are often trained on procedural geometry and typical-year weather only.</li>" +
+          "</ul>"
+      },
+      {
+        heading: "Approach",
+        body:
+          "<p>Buildings and air-evaluation points are encoded as distinct node types in a <strong>heterogeneous graph</strong>. A Relational Graph Convolutional Network learns spatial relations (semantic, contiguity, shadow, vegetation evapotranspiration, convective edges), and an <strong>LSTM</strong> encoder captures the hourly evolution of heat stress. Physics-informed soft constraints — radiative shading consistency, temporal smoothness and wind-obstruction regularization — keep predictions physically plausible, e.g. shaded areas never come out hotter than sunlit ones.</p>"
+      },
+      {
+        heading: "Real-world training data",
+        body:
+          "<p>The training set is built entirely from real geography: OpenStreetMap building footprints and heights, ETH global canopy heights for tree shading, and hourly air temperature and humidity from the MOENV IoT sensor network, calibrated with CWB weather stations. <strong>300 real scenes</strong> across Hsinchu, Taoyuan, Miaoli and Taichung were simulated with the official Radiance / EnergyPlus engines.</p>"
+      },
+      {
+        heading: "Design application",
+        body:
+          "<p>The predicted UTCI field drives a thermal-exposure-weighted walkway evaluation and an <strong>NSGA-II</strong> multi-objective search, jointly producing optimized building configurations and comfortable walking paths. The model is served through FastAPI and connected to Grasshopper, so designers can see heat-stress feedback while editing massing.</p>"
+      },
+      {
+        heading: "Ablation insight",
+        body:
+          "<p>A plain MLP baseline scored best on aggregate metrics (R² 0.9926) but can output physically contradictory fields such as shaded areas hotter than sunlit ones. Adding each physics loss slightly raised RMSE while enforcing a specific thermodynamic consistency — a deliberate trade of numeric accuracy for predictions an architect can trust.</p>"
+      }
+    ],
+    demos: [
+      {
+        type: "stats",
+        title: "Results on unseen real test scenes",
+        note: "V5-300 model · 166,188 test samples · Radiance / EnergyPlus ground truth",
+        items: [
+          { value: "0.9753", label: "R² (coefficient of determination)" },
+          { value: "0.83 °C", label: "RMSE — far below the 6 °C UTCI class interval" },
+          { value: "0.52 °C", label: "MAE" },
+          { value: "93.9%", label: "Heat-stress class accuracy" }
+        ]
+      },
+      {
+        type: "process",
+        title: "Pipeline",
+        steps: [
+          { title: "Real scenes", text: "OSM buildings, ETH canopy, IoT + CWB weather; 300 sites selected." },
+          { title: "Simulation", text: "Radiance / EnergyPlus UTCI fields per scene, hourly 08:00–18:00." },
+          { title: "Heterogeneous graph", text: "Building + air nodes; semantic, contiguity, shadow, vegetation and convective edges." },
+          { title: "PI-ST-GNN", text: "R-GCN + LSTM with physics-informed losses." },
+          { title: "Deployment", text: "FastAPI service + Grasshopper component for live feedback." },
+          { title: "Optimization", text: "NSGA-II search over morphology and thermally comfortable walkways." }
+        ]
+      },
+      {
+        type: "hf-space",
+        title: "Try the model",
+        src: "",
+        caption: "Interactive demo hosted on Hugging Face Spaces."
+      },
+      {
+        type: "gallery",
+        title: "Figures",
+        images: [
+          { src: "assets/img/cover-ml.svg", alt: "Predicted UTCI field over a site", caption: "Predicted vs. simulated UTCI field (replace with thesis figure)." },
+          { src: "assets/img/cover-ml.svg", alt: "Training curves", caption: "Training / validation loss and R² by epoch (replace with thesis figure)." },
+          { src: "assets/img/cover-ml.svg", alt: "NSGA-II Pareto front", caption: "NSGA-II Pareto front and selected building configurations (replace)." },
+          { src: "assets/img/cover-ml.svg", alt: "Thermal-comfort walkway", caption: "Thermal-exposure-weighted walkway result (replace)." }
+        ]
+      }
+    ],
+    links: [
+      { label: "Code on GitHub", url: "https://github.com/andrewwangarchnycu/Physics-Informed-ST-GNN" }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "taichung-youbike-hex",
+    featured: true,
+    category: "urban-viz",
+    title: "Taichung YouBike 2.0 in 3D: Live Hexagon Map of Bike Availability",
+    year: "2026",
+    role: "Data visualization & web GIS",
+    team: "Individual",
+    tools: ["deck.gl", "MapLibre GL", "CARTO Basemaps", "proj4js", "Python", "Shapely", "Open Data API"],
+    cover: "assets/img/cover-urban-viz.svg",
+    summary:
+      "A city-wide 3D map that bins every YouBike 2.0 station in Taichung into a 250 m hexagon grid and shows, live, where bikes are available and where docks are running empty or full.",
+    sections: [
+      {
+        heading: "Question",
+        body:
+          "<p>Bike-share works only when a bike is there when you need one and a free dock is there when you arrive. Station-by-station lists hide this pattern. Aggregating stations into equal-area cells reveals which neighbourhoods are well supplied, which run dry, and which fill up.</p>"
+      },
+      {
+        heading: "Method",
+        body:
+          "<ul>" +
+          "<li><strong>Grid</strong> — a flat-top hexagon grid with a <strong>250 m inscribed radius</strong> (288.7 m circumradius, cell area ≈ 0.22 km²) built in TWD97 / TM2 (EPSG:3826) so every cell has the same true area. 10,779 cells cover the city boundary.</li>" +
+          "<li><strong>Data</strong> — the Taichung City Government YouBike 2.0 open data API (updated every 10 minutes) is fetched directly in the browser; a stored snapshot is used if the API is unreachable.</li>" +
+          "<li><strong>Binning</strong> — each active station is projected to EPSG:3826 and assigned to its hexagon with cube-coordinate rounding; bikes and docks are summed per cell.</li>" +
+          "<li><strong>Metrics</strong> — <em>available bikes</em> (sequential scale) and <em>bikes ÷ docks</em> (diverging scale: red = nearly empty, grey = balanced, blue = nearly full). Height and colour encode the selected metric.</li>" +
+          "</ul>"
+      },
+      {
+        heading: "Reading the map",
+        body:
+          "<p>Switch metrics in the panel. Tall dark columns show cells with many bikes ready to rent. In the ratio view, red cells are where riders are likely to find no bike, and blue cells are where returning a bike may be difficult — candidates for rebalancing trucks or extra docks.</p>"
+      }
+    ],
+    demos: [
+      {
+        type: "embed",
+        title: "Live 3D map",
+        src: "demos/youbike-hex/index.html",
+        height: 680,
+        caption: "Data refreshes on load. Right-drag or Ctrl + drag to tilt and rotate."
+      }
+    ],
+    links: [
+      { label: "Data source — Taichung Open Data", url: "https://opendata.taichung.gov.tw/search/6e38eb56-0e9a-4b9e-806d-23cd35d44d6b" },
+      { label: "Grid build script", url: "scripts/build_taichung_hex.py" }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "daylight-surrogate",
+    sample: true,
+    category: "ml",
+    title: "Daylight Performance Surrogate Model",
+    year: "2025",
+    role: "Designer & ML developer",
+    team: "Individual",
+    tools: ["Python", "PyTorch", "Rhino / Grasshopper", "Ladybug Tools"],
+    cover: "assets/img/cover-ml.svg",
+    summary:
+      "A convolutional model that predicts spatial daylight autonomy from early massing and facade parameters in milliseconds, so daylight can guide form-finding instead of checking it afterwards.",
+    sections: [
+      { heading: "Context", body: "<p>Replace with your project context: what design question, which building type, why speed matters.</p>" },
+      { heading: "Method", body: "<p>Describe the dataset (number of simulated cases, parameters sampled), the model architecture and how it was validated.</p>" },
+      { heading: "Outcome", body: "<p>Summarize accuracy, speed-up versus simulation, and how it changed the design process.</p>" }
+    ],
+    demos: [
+      { type: "hf-space", title: "Try the model", src: "" },
+      {
+        type: "gallery",
+        title: "Results",
+        images: [
+          { src: "assets/img/cover-ml.svg", alt: "Input massing", caption: "Input massing and facade parameters." },
+          { src: "assets/img/cover-ml.svg", alt: "Predicted daylight map", caption: "Predicted vs. simulated daylight map." }
+        ]
+      }
+    ],
+    links: [{ label: "GitHub repository", url: "#" }]
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "text-to-facade",
+    sample: true,
+    category: "text-image",
+    title: "Text-to-Facade: Fine-Tuned Diffusion for Architectural Imagery",
+    year: "2025",
+    role: "Researcher",
+    team: "Individual",
+    tools: ["Stable Diffusion", "LoRA", "ControlNet", "Python", "Gradio"],
+    cover: "assets/img/cover-text-image.svg",
+    summary:
+      "A diffusion model fine-tuned on a curated facade dataset that turns design briefs and line drawings into consistent architectural renderings.",
+    sections: [
+      { heading: "Context", body: "<p>Why general image models fall short on architectural vocabulary, proportion and material.</p>" },
+      { heading: "Dataset & training", body: "<p>Image–caption pairs collected, captioning strategy, LoRA settings, ControlNet conditioning on elevation drawings.</p>" },
+      { heading: "Evaluation", body: "<p>Prompt adherence, expert ratings, comparison with the base model.</p>" }
+    ],
+    demos: [
+      { type: "hf-space", title: "Generate a facade", src: "" },
+      { type: "video", title: "Workflow demo", src: "", caption: "Screen recording of the drawing-to-render workflow." },
+      {
+        type: "gallery",
+        title: "Prompt → output",
+        images: [
+          { src: "assets/img/cover-text-image.svg", alt: "Prompt and generated facade", caption: "\"Brick facade, deep window reveals, subtropical shading\"" },
+          { src: "assets/img/cover-text-image.svg", alt: "Line drawing and generated rendering", caption: "Elevation drawing → rendering via ControlNet." }
+        ]
+      }
+    ],
+    links: [{ label: "Model card", url: "#" }]
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "drawing-vlm",
+    sample: true,
+    category: "text-image",
+    title: "Reading Architectural Drawings with Vision-Language Models",
+    year: "2024",
+    role: "Researcher",
+    team: "2 people",
+    tools: ["Vision-language models", "Python", "OCR", "Prompt engineering"],
+    cover: "assets/img/cover-text-image.svg",
+    summary:
+      "A pipeline that extracts rooms, areas and code-relevant information from floor plans and answers questions about them in natural language.",
+    sections: [
+      { heading: "Context", body: "<p>Describe the drawing-understanding task and who benefits.</p>" },
+      { heading: "Method", body: "<p>Model choice, prompting / fine-tuning, structured output format.</p>" },
+      { heading: "Findings", body: "<p>Where it works, where it fails, error analysis.</p>" }
+    ],
+    demos: [
+      {
+        type: "gallery",
+        title: "Examples",
+        images: [
+          { src: "assets/img/cover-text-image.svg", alt: "Floor plan with extracted room labels", caption: "Detected rooms and areas." },
+          { src: "assets/img/cover-text-image.svg", alt: "Question-answer example", caption: "Q&A over a plan." }
+        ]
+      }
+    ],
+    links: []
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "walkable-city-map",
+    sample: true,
+    category: "gis",
+    title: "Walkable City Explorer — Interactive Web Map",
+    year: "2025",
+    role: "GIS analyst & web developer",
+    team: "Individual",
+    tools: ["QGIS", "Leaflet", "GeoJSON", "JavaScript"],
+    cover: "assets/img/cover-gis.svg",
+    summary:
+      "A browser-based map that lets residents compare walkability, green space and amenities across neighbourhoods. Hover a zone to read its values.",
+    sections: [
+      { heading: "Context", body: "<p>Who uses the map and what question it answers.</p>" },
+      { heading: "Data & processing", body: "<p>Sources, spatial joins, indicators computed in QGIS / Python, export to GeoJSON.</p>" },
+      { heading: "Interface design", body: "<p>Layer choices, colour scale, interactions and mobile behaviour.</p>" }
+    ],
+    demos: [
+      { type: "map", title: "Live map", dataset: "districts", caption: "Green space per resident by zone. Toggle the park layer at top right." }
+    ],
+    links: [{ label: "Open full-screen map", url: "#" }]
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "green-equity-dashboard",
+    sample: true,
+    category: "urban-viz",
+    title: "Green Space Equity Dashboard",
+    year: "2024",
+    role: "Data visualization designer",
+    team: "Individual",
+    tools: ["Python", "pandas", "SVG / JavaScript", "Leaflet"],
+    cover: "assets/img/cover-urban-viz.svg",
+    summary:
+      "A visual comparison of how much public green space each zone offers per resident, and which zones fall below a target.",
+    sections: [
+      { heading: "Question", body: "<p>Is public green space shared fairly across the city?</p>" },
+      { heading: "Design choices", body: "<p>Sorted bars for ranking, a reference line for the target, a map for spatial pattern, and a data table for accessibility.</p>" }
+    ],
+    demos: [
+      { type: "chart", title: "Chart", dataset: "greenspace" },
+      { type: "map", title: "Spatial pattern", dataset: "districts" }
+    ],
+    links: []
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "heat-island-toolkit",
+    sample: true,
+    category: "urban-solutions",
+    title: "Cooling Streets: Urban Heat Island Response Toolkit",
+    year: "2025",
+    role: "Urban designer & researcher",
+    team: "3 people",
+    tools: ["Remote sensing", "QGIS", "Ladybug Tools", "Community workshops"],
+    cover: "assets/img/cover-urban-solutions.svg",
+    summary:
+      "From land-surface temperature mapping to street-scale interventions — shade trees, cool pavements and pocket parks prioritized where vulnerable residents face the most heat.",
+    sections: [
+      { heading: "Issue", body: "<p>Describe the urban problem, who is affected and the evidence.</p>" },
+      { heading: "Analysis", body: "<p>Data layers combined (heat, population vulnerability, tree canopy) and the prioritization logic.</p>" },
+      { heading: "Proposal", body: "<p>Intervention catalogue, pilot site design, expected impact and implementation path.</p>" }
+    ],
+    demos: [
+      { type: "video", title: "Project video", src: "", caption: "Two-minute project summary." },
+      {
+        type: "gallery",
+        title: "Proposal",
+        images: [
+          { src: "assets/img/cover-urban-solutions.svg", alt: "Heat vulnerability map", caption: "Heat × vulnerability priority map." },
+          { src: "assets/img/cover-urban-solutions.svg", alt: "Street section before and after", caption: "Street section before / after." }
+        ]
+      }
+    ],
+    links: []
+  }
+];

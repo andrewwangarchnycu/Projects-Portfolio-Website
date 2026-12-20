@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="Urban Issue Solutions placeholder">
+  <rect width="1600" height="1000" fill="#f6f7f8"/>
+  <g fill="none" stroke="#d5dbe3" stroke-width="2"><rect x="180" y="620" width="120" height="240"/><rect x="320" y="540" width="140" height="320"/><rect x="480" y="680" width="100" height="180"/><circle cx="1240" cy="260" r="90"/><path d="M1240 120 V140 M1240 380 V400 M1100 260 H1120 M1360 260 H1380"/></g>
+  <text x="800" y="480" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="52" font-weight="700" fill="#4a4a4a">Urban Issue Solutions</text>
+  <text x="800" y="545" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="30" fill="#8a8a8a">Replace with project image</text>
+</svg>

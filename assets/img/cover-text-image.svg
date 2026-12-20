@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="Architectural Text–Image Models placeholder">
+  <rect width="1600" height="1000" fill="#f6f7f8"/>
+  <g fill="none" stroke="#d5dbe3" stroke-width="2"><rect x="160" y="140" width="380" height="260"/><path d="M160 400 L300 260 L400 340 L460 290 L540 360"/><rect x="1060" y="600" width="380" height="260"/><path d="M1100 660 H1400 M1100 720 H1360 M1100 780 H1300"/></g>
+  <text x="800" y="480" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="52" font-weight="700" fill="#4a4a4a">Architectural Text–Image Models</text>
+  <text x="800" y="545" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="30" fill="#8a8a8a">Replace with project image</text>
+</svg>

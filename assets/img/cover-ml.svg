@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="Machine Learning for Architecture placeholder">
+  <rect width="1600" height="1000" fill="#f6f7f8"/>
+  <g fill="none" stroke="#d5dbe3" stroke-width="2"><circle cx="300" cy="250" r="40"/><circle cx="520" cy="180" r="40"/><circle cx="460" cy="380" r="40"/><circle cx="1150" cy="700" r="40"/><circle cx="1320" cy="820" r="40"/><circle cx="1300" cy="620" r="40"/><path d="M340 240 L480 190 M330 280 L425 360 M505 220 L470 340 M1190 700 L1260 630 M1180 730 L1285 800 M1310 660 L1318 780"/></g>
+  <text x="800" y="480" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="52" font-weight="700" fill="#4a4a4a">Machine Learning for Architecture</text>
+  <text x="800" y="545" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="30" fill="#8a8a8a">Replace with project image</text>
+</svg>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cheng-An Wang — Architecture × Urban Data × Machine Learning</title>
+  <meta name="description" content="Portfolio of machine learning for architectural design, architectural text–image models, interactive GIS web maps, urban data visualization and urban issue solutions.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html">Cheng-An Wang</a>
+      <nav class="nav" aria-label="Main">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <div class="container">
+        <h1>Designing climate-responsive cities with data and machine learning.</h1>
+        <p class="lead">
+          I am an architectural designer and researcher building computational tools that connect
+          building form, urban data and human comfort — from graph neural network surrogates to
+          interactive maps that help people understand their city.
+        </p>
+
+        <ul class="focus-list" aria-label="Focus areas">
+          <li><strong>ML for Architectural Design</strong><span>Surrogate models, optimization, performance-driven form</span></li>
+          <li><strong>Text–Image Models</strong><span>Generative and vision-language models for architecture</span></li>
+          <li><strong>Interactive GIS Web</strong><span>Web maps for exploring spatial data</span></li>
+          <li><strong>Urban Data Visualization</strong><span>Making city data legible</span></li>
+          <li><strong>Urban Issue Solutions</strong><span>Data-driven responses to urban problems</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= WORK ================= -->
+    <section class="section" id="work">
+      <div class="container">
+        <div class="section-head">
+          <h2>Selected Work</h2>
+          <p class="muted" id="work-count" aria-live="polite"></p>
+        </div>
+        <div class="filters" id="filters" role="group" aria-label="Filter projects by category"></div>
+        <div class="grid" id="project-grid"></div>
+      </div>
+    </section>
+
+    <!-- ================= ABOUT ================= -->
+    <section class="section" id="about">
+      <div class="container two-col">
+        <div>
+          <h2>About</h2>
+          <div class="about-text">
+            <p>
+              Replace this paragraph with a short bio: your background in architecture, what drew you
+              to computation and urban data, and the questions that drive your work.
+            </p>
+            <p>
+              My recent research develops a physics-informed spatio-temporal graph neural network that
+              predicts outdoor heat stress from building morphology, turning slow microclimate
+              simulation into near-real-time design feedback.
+            </p>
+          </div>
+
+          <h3 style="margin-top:2rem">Education &amp; Experience</h3>
+          <ul class="timeline">
+            <li><div class="when">2024 – 2026</div>M.S. in Architecture — University name</li>
+            <li><div class="when">2019 – 2024</div>B.Arch. — University name</li>
+            <li><div class="when">2023</div>Internship — Studio / Lab name</li>
+          </ul>
+
+          <h3 style="margin-top:2rem">Code &amp; Publications</h3>
+          <dl class="contact-list">
+            <div>
+              <dt>ORCID</dt>
+              <dd><a href="https://orcid.org/0009-0004-2592-5840" rel="noopener">orcid.org/0009-0004-2592-5840</a></dd>
+            </div>
+            <div>
+              <dt>GitHub</dt>
+              <dd><a href="https://github.com/andrewwangarchnycu" rel="noopener">github.com/andrewwangarchnycu</a></dd>
+            </div>
+          </dl>
+        </div>
+
+        <aside>
+          <div class="skill-group">
+            <h3>Machine Learning</h3>
+            <ul class="tags"><li>Python</li><li>PyTorch</li><li>PyTorch Geometric</li><li>Diffusion models</li><li>Vision-language models</li></ul>
+          </div>
+          <div class="skill-group">
+            <h3>Design &amp; Simulation</h3>
+            <ul class="tags"><li>Rhino</li><li>Grasshopper</li><li>Ladybug Tools</li><li>Radiance</li><li>EnergyPlus</li></ul>
+          </div>
+          <div class="skill-group">
+            <h3>GIS &amp; Web</h3>
+            <ul class="tags"><li>QGIS</li><li>ArcGIS</li><li>Leaflet</li><li>GeoJSON</li><li>JavaScript</li><li>FastAPI</li></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= CONTACT ================= -->
+    <section class="section" id="contact">
+      <div class="container two-col">
+        <div>
+          <h2>Contact</h2>
+          <p class="about-text">Open to research collaborations and roles in computational design, urban analytics and climate-responsive architecture.</p>
+          <h3 class="doc-head">Documents</h3>
+          <ul class="contact-links">
+            <li><a class="btn primary" href="assets/portfolio.pdf" target="_blank" rel="noopener">Portfolio (PDF)</a></li>
+            <li><a class="btn" href="assets/cv.pdf" target="_blank" rel="noopener">CV (PDF)</a></li>
+          </ul>
+        </div>
+
+        <dl class="contact-list">
+          <div>
+            <dt>Email</dt>
+            <dd><a href="mailto:890718ding3316@arch.nycu.edu.tw">890718ding3316@arch.nycu.edu.tw</a></dd>
+          </div>
+          <div>
+            <dt>LinkedIn</dt>
+            <dd><a href="#" rel="noopener">linkedin.com/in/your-profile</a></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© <span id="year"></span> Cheng-An Wang. All rights reserved.</div>
+  </footer>
+
+  <script src="js/projects.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

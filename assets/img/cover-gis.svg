@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="Interactive GIS Web placeholder">
+  <rect width="1600" height="1000" fill="#f6f7f8"/>
+  <g fill="none" stroke="#d5dbe3" stroke-width="2"><path d="M0 220 C300 160 500 320 800 260 S1300 140 1600 220"/><path d="M0 780 C400 840 700 700 1000 760 S1400 860 1600 800"/><path d="M260 0 V1000 M620 0 V1000 M980 0 V1000 M1340 0 V1000"/><circle cx="1180" cy="300" r="18"/><circle cx="420" cy="720" r="18"/></g>
+  <text x="800" y="480" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="52" font-weight="700" fill="#4a4a4a">Interactive GIS Web</text>
+  <text x="800" y="545" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="30" fill="#8a8a8a">Replace with project image</text>
+</svg>
