@@ -18,6 +18,7 @@ js/demo-data.js     範例地圖與圖表資料（示意用，請換成真實資
 js/home.js          首頁背景（熱場、風速、綠覆率、顆粒）
 js/work.js          作品索引邏輯
 js/tone.js          手機點選變彩色（第一下變色、第二下開啟）
+js/vt.js            換頁轉場：首頁↔內頁 名字標題接力 + 彩色褪成黑白；內頁之間柔焦溶接
 js/project.js       詳細頁邏輯（地圖、圖表、HF Space、影片、圖庫）
 assets/img/         圖片（目前為佔位圖）
 assets/video/       影片

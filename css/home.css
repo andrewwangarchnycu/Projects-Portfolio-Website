@@ -74,3 +74,23 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .glass-btn { transition: none; }
 }
+
+/* ---- page transitions: name and button hand over to the inner page's running head and title ---- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.home-name { view-transition-name: brand; }
+.glass-btn[href="work.html"]    { view-transition-name: title-work; }
+.glass-btn[href="about.html"]   { view-transition-name: title-about; }
+.glass-btn[href="contact.html"] { view-transition-name: title-contact; }
+::view-transition-group(*) { animation-duration: .8s; animation-timing-function: cubic-bezier(.2, .75, .15, 1); }
+
+/* back home: colour blooms out of grey from the centre */
+::view-transition-old(root) { animation: vt-hold .9s both; }
+::view-transition-new(root) { animation: vt-bloom .9s cubic-bezier(.3, .6, .2, 1) both; }
+@keyframes vt-hold { from { opacity: 1; } to { opacity: 1; } }
+@keyframes vt-bloom {
+  0%   { clip-path: circle(0% at 50% 55%); filter: grayscale(1) brightness(1.5); }
+  60%  { filter: grayscale(.35) brightness(1.1); }
+  100% { clip-path: circle(80% at 50% 55%); filter: none; }
+}
