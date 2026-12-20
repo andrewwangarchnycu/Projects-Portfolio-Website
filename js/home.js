@@ -169,17 +169,28 @@
     buf.width = Math.max(1, Math.round(W / 2)); buf.height = Math.max(1, Math.round(H / 2));
   }
 
+  /* Phones: the top of the field fades into one neutral paper tone, and Safari's status bar is
+     given that same colour, so the two meet without a seam. (Safari paints the status bar a
+     single flat colour and never draws page content under it at the top of the page.) */
+  const phone = window.matchMedia("(max-width: 600px)");
+  const PAPER = [235, 232, 225], PAPER_HEX = "#ebe8e1";
+  const TOP_FADE = 0.16;                                  // share of the field height
+
   function drawField(t) {
     const d = img.data;
     const [wt, ww, wg] = weights;
+    const fade = phone.matches;
     for (let j = 0; j < FH; j++) {
       const v = j / (FH - 1);
+      let k = fade && v < TOP_FADE ? 1 - v / TOP_FADE : 0;  // 1 at the top edge → 0
+      k = k * k * (3 - 2 * k);
       for (let i = 0; i < FW; i++) {
         const u = i / (FW - 1);
         let r = 0, g = 0, b = 0;
         if (wt > 0.001) { const c = ramp(RAMPS.thermal, thermal(u, v, t)); r += c[0] * wt; g += c[1] * wt; b += c[2] * wt; }
         if (ww > 0.001) { const c = ramp(RAMPS.wind, windT(u, v * A, t)); r += c[0] * ww; g += c[1] * ww; b += c[2] * ww; }
         if (wg > 0.001) { const c = ramp(RAMPS.green, greenery(u, v, t)); r += c[0] * wg; g += c[1] * wg; b += c[2] * wg; }
+        if (k > 0) { r += (PAPER[0] - r) * k; g += (PAPER[1] - g) * k; b += (PAPER[2] - b) * k; }
         const o = (j * FW + i) * 4;
         d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255;
       }
@@ -209,11 +220,9 @@
   let chromeTick = 0;
   function syncChrome(force) {
     if (!force && ++chromeTick % 6) return;              // ~5 times a second
-    const t = rowAverage(0, 1), b = rowAverage(FH - 2, FH - 1);
-    const top = toHex(t), bottom = toHex(b);
+    const top = phone.matches ? PAPER_HEX : toHex(rowAverage(0, 1));
+    const bottom = toHex(rowAverage(FH - 2, FH - 1));
     meta.content = top;
-    rootStyle.setProperty("--edge-top", t.join(" "));        // used by the phone fog bands (css/home.css)
-    rootStyle.setProperty("--edge-bottom", b.join(" "));
     edgeTop.style.backgroundColor = top;
     edgeBottom.style.backgroundColor = bottom;
     rootStyle.backgroundColor = bottom;                  // overscroll / area under the toolbar
