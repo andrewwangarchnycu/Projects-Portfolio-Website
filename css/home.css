@@ -49,43 +49,21 @@ body {
 
 .home-nav { display: flex; flex-wrap: wrap; gap: .75rem; }
 
-/* ---- liquid glass pill ---- */
+/* ---- frosted glass pill: matte, diffused light, thin edge, no gloss ---- */
 .glass-btn {
-  position: relative; isolation: isolate;
   display: inline-flex; align-items: center;
   padding: .78rem 1.6rem;
   border-radius: 999px;
   font-size: 1.05rem; font-weight: 400; letter-spacing: .01em;
   color: var(--ink); text-decoration: none;
-  background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.10));
-  -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.06);
-  backdrop-filter: blur(14px) saturate(1.9) brightness(1.06);
-  border: 1px solid rgba(255,255,255,.55);
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.95),
-    inset 0 -1px 1px rgba(255,255,255,.35),
-    inset 0 0 14px rgba(255,255,255,.28),
-    0 10px 30px -12px rgba(0,0,0,.25);
-  transition: transform .25s ease, background .25s ease, box-shadow .25s ease;
+  background: rgba(255,255,255,.14);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  border: 1px solid rgba(255,255,255,.45);
+  transition: background .3s ease, border-color .3s ease;
 }
-/* specular streak along the top edge */
-.glass-btn::before {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  left: 12%; right: 12%; top: 2px; height: 42%;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0));
-  opacity: .7;
-}
-.glass-btn:hover {
-  transform: translateY(-2px);
-  background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.2));
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,1),
-    inset 0 -1px 1px rgba(255,255,255,.4),
-    inset 0 0 18px rgba(255,255,255,.4),
-    0 16px 36px -14px rgba(0,0,0,.3);
-}
-.glass-btn:active { transform: translateY(0) scale(.98); }
+.glass-btn:hover { background: rgba(255,255,255,.26); border-color: rgba(255,255,255,.7); }
+.glass-btn:active { background: rgba(255,255,255,.32); }
 .glass-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 @media (max-width: 600px) {
