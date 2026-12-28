@@ -49,6 +49,7 @@ const PROJECTS = [
   {
     id: "pi-st-gnn",
     featured: true,
+    theme: "dark",        // black project page (css/results-theme.css)
     category: "ml",
     title: "Physics-Informed Spatio-Temporal GNN for Urban Thermal Comfort",
     year: "2026",
@@ -104,10 +105,9 @@ const PROJECTS = [
         ]
       },
       {
-        type: "embed",
+        type: "results",
         title: "Interactive results",
-        src: "demos/urban-heat-graph/index.html",
-        height: 820,
+        src: "demos/urban-heat-graph/",
         caption: "Precomputed V5-300 results. Drag the 3D views, scrub the hours, compare design variants."
       },
       {

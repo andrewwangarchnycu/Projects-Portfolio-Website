@@ -1,0 +1,114 @@
+/* =========================================================
+   Black project pages + interactive results in the editorial style.
+   body.theme-dark is set by js/project.js for projects with theme: "dark".
+   .uhg holds the interactive results (css/results.css, scoped from the demo).
+   ========================================================= */
+
+/* ---------- Black page: same editorial layout, inverted ---------- */
+body.theme-dark {
+  color-scheme: dark;
+  --bg: #000;
+  --bg-soft: #0c0c0c;
+  --ink: #f2f2ef;
+  --ink-2: #c9cac6;
+  --ink-3: #8d9092;
+  --line: #2b2e2f;
+  --rule: #f2f2ef;
+  --accent: #f2f2ef;
+  --accent-soft: #151515;
+  --surface-1: #000;
+  --text-primary: #f2f2ef;
+  --text-secondary: #a9acad;
+  --grid: #2b2e2f;
+  --axis: #5a5f61;
+  background: #000; color: var(--ink);
+  overflow-x: clip;   /* the full-bleed results opener is 100vw wide */
+}
+body.theme-dark a { text-decoration-color: rgba(242,242,239,.35); }
+body.theme-dark .stat { background: #000; }
+body.theme-dark .process li::before { color: #000; }
+body.theme-dark .btn { background: #000; }
+body.theme-dark .btn:hover, body.theme-dark .btn.primary { background: var(--ink); color: #000; }
+body.theme-dark .placeholder code { background: #000; }
+body.theme-dark :focus-visible { outline-color: var(--ink); }
+/* figures are already dark plates: show them in colour, no grey wash */
+body.theme-dark .tone img { filter: grayscale(.85) brightness(.92); }
+body.theme-dark .tone:hover img, body.theme-dark .tone.is-color img { filter: none; }
+
+/* ---------- Interactive results, portfolio typography ---------- */
+.uhg {
+  --dim: var(--ink-3, #a9acad);
+  font: 1rem/1.6 var(--font);
+  letter-spacing: .005em;
+  background: transparent;
+  overflow-x: visible;
+}
+.uhg-block > h2 { margin-bottom: 0; }
+
+/* opener: the atlas, edge to edge */
+.uhg .hero {
+  width: 100vw; margin-left: calc(50% - 50vw);
+  height: min(100svh, 980px); min-height: 560px; margin-top: 1.2rem;
+  padding: 0;   /* css/style.css pads its own .hero */
+}
+.uhg .hero h1 { max-width: none; }
+.uhg nav {
+  padding: 1rem max(calc((100vw - var(--maxw)) / 2 + 1.5rem), 1.25rem);
+  gap: .4rem 1.8rem;
+}
+.uhg nav a {
+  font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3);
+  border-bottom: 1px solid transparent; padding: .55rem 0 .15rem;
+}
+.uhg nav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }
+.uhg .title, .uhg .key { left: max(calc((100vw - var(--maxw)) / 2 + 1.5rem), 1.25rem); }
+.uhg .key { right: max(calc((100vw - var(--maxw)) / 2 + 1.5rem), 1.25rem); }
+.uhg h1 {
+  font-weight: 400; text-transform: uppercase; letter-spacing: -.03em; line-height: 1;
+  font-size: clamp(2rem, 4.4vw, 3.6rem);
+}
+.uhg .title p { font-size: 1.05rem; color: var(--ink-2); }
+.uhg .key dd { font-weight: 400; letter-spacing: -.03em; }
+.uhg .key dt { font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; line-height: 1.45; color: var(--ink-2); }
+
+/* chapters sit inside the page column */
+.uhg section { padding: clamp(3.5rem, 8vw, 6.5rem) 0 0; max-width: none; }
+.uhg .head { border-top: 1px solid var(--rule); padding-top: 1.1rem; margin-bottom: 2rem; }
+.uhg h2 {
+  font-weight: 400; text-transform: uppercase; letter-spacing: -.025em; line-height: 1.02;
+  font-size: clamp(1.6rem, 3.2vw, 2.7rem);
+}
+.uhg .head p { color: var(--ink-2); }
+.uhg h3 {
+  font-size: .78rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+  margin: 3rem 0 .5rem;
+}
+.uhg .side h3 { margin-top: 0; }
+.uhg .note { font-size: .9rem; color: var(--ink-3); }
+.uhg .read, .uhg .prose p { color: var(--ink-2); }
+.uhg button {
+  font: .74rem/1.2 var(--font); letter-spacing: .12em; text-transform: uppercase;
+  border-color: var(--line); padding: .7rem 1rem;
+}
+.uhg button:hover { border-color: var(--ink); }
+.uhg label { font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.uhg output { color: var(--ink); letter-spacing: .04em; }
+.uhg .five b, .uhg .fam b { font-weight: 400; }
+.uhg .five b { font-size: .95rem; text-transform: uppercase; letter-spacing: .04em; }
+.uhg .fam button { text-transform: none; letter-spacing: .01em; font-size: .85rem; }
+.uhg .big { font-weight: 400; letter-spacing: -.03em; }
+.uhg .trio h4 { font-weight: 500; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.uhg summary { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.uhg-notes {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3rem;
+  margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--line);
+  font-size: .85rem; color: var(--ink-3);
+}
+.uhg-notes p { margin: 0 0 .8rem; }
+.uhg #load { position: static; color: var(--ink-3); font-size: .9rem; padding: 2rem 0; }
+#tip { font-family: var(--font); }
+
+@media (max-width: 900px) {
+  .uhg-notes { grid-template-columns: minmax(0, 1fr); }
+  .uhg .hero { height: min(100svh, 760px); }
+}

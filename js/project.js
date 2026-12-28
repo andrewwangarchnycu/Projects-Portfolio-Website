@@ -17,6 +17,7 @@
   }
 
   const cat = CATEGORIES[p.category];
+  if (p.theme === "dark") document.body.classList.add("theme-dark");
   document.title = `${p.title} — ${document.title.split("—").pop().trim()}`;
 
   /* ---------- Header + text ---------- */
@@ -89,6 +90,13 @@
       </div></section>`;
     },
 
+    // interactive results page written straight into this page (no iframe); see initResults
+    results(d, i) {
+      return `<section class="block uhg-block"><h2>${esc(d.title)}</h2>
+        <div class="uhg" id="results-${i}"><p id="load">Loading model results…</p></div>
+        ${d.caption ? `<p class="caption">${esc(d.caption)} <a href="${esc(d.src)}" target="_blank" rel="noopener">Open on its own ↗</a></p>` : ""}</section>`;
+    },
+
     embed(d) {
       return `<section class="block"><h2>${esc(d.title)}</h2>
         <div class="embed-frame"><iframe src="${esc(d.src)}" title="${esc(d.title)}" loading="lazy" style="height:${Number(d.height) || 680}px" allowfullscreen></iframe></div>
@@ -112,6 +120,7 @@
   demos.forEach((d, i) => {
     if (d.type === "map") initMap(document.getElementById(`map-${i}`));
     if (d.type === "chart") initBarChart(document.getElementById(`chart-${i}`));
+    if (d.type === "results") initResults(document.getElementById(`results-${i}`), d);
   });
 
   /* ---------- Pager ---------- */
@@ -119,6 +128,46 @@
   document.getElementById("pager").innerHTML =
     (prev ? `<a class="prev" href="project.html?id=${encodeURIComponent(prev.id)}"><small>← Previous</small><span>${esc(prev.title)}</span></a>` : "") +
     (next ? `<a class="next" href="project.html?id=${encodeURIComponent(next.id)}"><small>Next →</small><span>${esc(next.title)}</span></a>` : "");
+
+  /* =========================================================
+     Interactive results — the demo page's content, inlined.
+     Reads the demo's index.html, moves its opener, chapters and notes into
+     this page, then runs its scripts (data paths resolve next to app.js).
+     Starts when the block comes within ~1.5 screens of the viewport.
+     ========================================================= */
+  function initResults(host, d) {
+    if (!host) return;
+    const base = new URL(d.src, location.href);
+    const script = src => new Promise((ok, fail) => {
+      const s = document.createElement("script");
+      s.src = src; s.onload = ok; s.onerror = () => fail(new Error(src));
+      document.body.appendChild(s);
+    });
+    const start = async () => {
+      try {
+        const r = await fetch(new URL("index.html", base));
+        if (!r.ok) throw new Error(r.status);
+        const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+        const hero = doc.querySelector("header.hero"), main = doc.querySelector("main"), foot = doc.querySelector("footer");
+        hero.removeAttribute("id");
+        hero.querySelector("h1").setAttribute("aria-level", "2");
+        // appended after the loading line, so scroll anchoring cannot push the reader past the new content
+        host.append(hero, ...main.children);
+        if (foot) { const n = document.createElement("div"); n.className = "uhg-notes"; n.append(...foot.children); host.append(n); }
+        if (!document.getElementById("tip")) { const t = document.createElement("div"); t.id = "tip"; t.setAttribute("role", "status"); t.hidden = true; document.body.appendChild(t); }
+        window.UHG_FONT = getComputedStyle(document.body).getPropertyValue("--font").trim() || "Arial, sans-serif";
+        if (!window.THREE) await script("https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js");
+        await script(new URL("app.js", base).href);
+      } catch (e) {
+        console.error(e);
+        const load = host.querySelector("#load");
+        if (load) load.innerHTML = `The interactive results did not load. <a href="${esc(d.src)}">Open them on their own page</a>.`;
+      }
+    };
+    if (!("IntersectionObserver" in window)) return start();
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: "150% 0px" });
+    io.observe(host);
+  }
 
   /* =========================================================
      Map — Leaflet choropleth (sequential blue) + point layer

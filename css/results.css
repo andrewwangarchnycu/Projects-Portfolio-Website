@@ -1,0 +1,118 @@
+/* Interactive results (demos/urban-heat-graph/style.css), scoped under .uhg for the project page.
+   Generated; edit the overrides in css/results-theme.css instead. */
+.uhg{color-scheme:dark;--bg:#000;--ink:#f2f2ef;--dim:#a9acad;--line:#34383a;--teal:#1fa9a4;--yel:#c39b1c;--red:#e0533a}
+.uhg, .uhg *{box-sizing:border-box;min-width:0}
+.uhg{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Questrial,"Century Gothic",Futura,sans-serif;overflow-x:clip}
+.uhg canvas{display:block;width:100%;touch-action:pan-y}
+.uhg canvas[tabindex]{cursor:grab}
+.uhg canvas[tabindex]:active{cursor:grabbing}
+.uhg :focus-visible{outline:2px solid #fff;outline-offset:2px}
+.uhg .hero{position:relative;height:100svh;min-height:620px;overflow:hidden}
+.uhg .hero canvas{position:absolute;inset:0;height:100%}
+.uhg nav{position:relative;display:flex;gap:6px 24px;align-items:center;padding:14px max(4vw,16px);overflow-x:auto;scrollbar-width:none}
+.uhg nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 0}
+.uhg nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.uhg nav button{margin-left:auto;flex:none}
+.uhg .title{position:absolute;left:max(4vw,16px);top:15%;max-width:min(440px,86vw);pointer-events:none}
+.uhg h1{font-weight:400;font-size:clamp(40px,5.4vw,76px);line-height:1.02;margin:0 0 18px;letter-spacing:-.02em;text-wrap:balance}
+.uhg .title p{margin:0;font-size:18px;text-shadow:0 0 12px #000,0 0 4px #000}
+.uhg .key{position:absolute;left:max(4vw,16px);right:max(4vw,16px);bottom:26px;margin:0;display:flex;gap:16px 56px;flex-wrap:wrap;pointer-events:none}
+.uhg .key div{display:flex;flex-direction:column-reverse;max-width:230px}
+.uhg .key dd{margin:0;font-size:clamp(28px,3vw,44px);line-height:1.1}
+.uhg .key dt{font-size:14px;line-height:1.35;color:#c9cccc;text-shadow:0 0 8px #000}
+.uhg section{padding:clamp(64px,9vw,130px) max(4vw,16px) 0;max-width:1640px;margin:auto}
+.uhg .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 5vw;align-items:end;margin-bottom:28px}
+.uhg h2{font-weight:400;font-size:clamp(32px,4vw,56px);line-height:1.05;margin:0;letter-spacing:-.015em;text-wrap:balance}
+.uhg .head p{margin:0;max-width:62ch}
+.uhg h3{font-weight:400;font-size:23px;line-height:1.2;margin:46px 0 6px}
+.uhg .note{color:var(--dim);font-size:15px;margin:0 0 16px;max-width:72ch}
+.uhg .stage{position:relative}
+.uhg .tall canvas{height:min(82vh,820px)}
+.uhg .sq canvas{height:min(50vw,540px)}
+.uhg .sect{height:min(46vw,560px)}
+.uhg .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 5vw}
+.uhg .wide-l{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:center}
+.uhg .side h3{margin-top:0}
+.uhg .ctl{display:flex;flex-wrap:wrap;gap:10px 32px;align-items:center;margin:14px 0}
+.uhg .ctl.col{flex-direction:column;align-items:stretch}
+.uhg label{display:flex;gap:12px;align-items:center;min-height:44px}
+.uhg label[hidden]{display:none}
+.uhg output{min-width:4.2ch;font-variant-numeric:tabular-nums}
+.uhg input[type=range]{appearance:none;background:none;width:190px;height:44px;margin:0;flex:1 1 120px;cursor:pointer}
+.uhg input::-webkit-slider-runnable-track{height:2px;background:#6b7072}
+.uhg input::-moz-range-track{height:2px;background:#6b7072}
+.uhg input::-webkit-slider-thumb{appearance:none;width:20px;height:20px;margin-top:-9px;background:#fff;border:0;border-radius:0}
+.uhg input::-moz-range-thumb{width:20px;height:20px;background:#fff;border:0;border-radius:0}
+.uhg button{font:inherit;color:var(--ink);background:none;border:1px solid #5a5f61;min-height:44px;padding:8px 16px;cursor:pointer;border-radius:0}
+.uhg button:hover{border-color:#fff}
+.uhg .seg{display:flex;flex-wrap:wrap}
+.uhg .seg button+button{margin-left:-1px}
+.uhg button[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink)}
+.uhg .read{margin:10px 0 0;min-height:3em;max-width:60ch}
+.uhg .five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.uhg .five button{padding:0;border:0;text-align:left;opacity:.42;display:block}
+.uhg .five button[aria-pressed=true]{background:none;color:var(--ink);opacity:1}
+.uhg .five canvas{aspect-ratio:1;border:1px dashed transparent;cursor:pointer}
+.uhg .five [aria-pressed=true] canvas{border-color:#fff}
+.uhg .five b{display:block;font-weight:400;font-size:18px;margin-top:10px}
+.uhg .five span{display:block;color:var(--dim);font-size:14px;line-height:1.35}
+.uhg .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.uhg .four canvas,.uhg .trio canvas{aspect-ratio:1}
+.uhg .four p,.uhg .trio p{margin:6px 0 0;font-size:14px;color:var(--dim)}
+.uhg .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 3vw}
+.uhg .maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.uhg .trio h4{font-weight:400;font-size:17px;margin:0 0 8px}
+.uhg .matrix{height:360px;cursor:crosshair}
+.uhg .bars{display:grid;gap:12px;margin-bottom:18px}
+.uhg .bars div{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 14px;align-items:center;font-size:15px;line-height:1.3}
+.uhg .bars i{display:flex;align-items:center;gap:8px;font-style:normal;white-space:nowrap}
+.uhg .bars i::before{content:"";width:calc(var(--w)*(100% - 4.5em));height:18px;background:var(--c,#8b9092);border-radius:0 4px 4px 0}
+.uhg .cols{display:flex;gap:3px;align-items:flex-end;height:180px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.uhg .cols div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:13px;color:var(--dim);position:relative}
+.uhg .cols i{width:100%;max-width:24px;background:var(--teal);border-radius:4px 4px 0 0}
+.uhg .cols div:hover i{background:#fff}
+.uhg .cols:not(.thin) span{position:absolute;top:100%;padding-top:5px}
+.uhg .thin{height:130px;gap:2px}
+.uhg .thin i{border-radius:2px 2px 0 0}
+.uhg .plot{height:380px}
+.uhg .sqp{height:auto;aspect-ratio:1;max-width:620px}
+.uhg .prose p{margin:0 0 14px;max-width:60ch}
+.uhg .big{font-size:clamp(44px,5vw,72px);line-height:1;margin:18px 0 8px}
+.uhg .key-ramp{display:inline-flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}
+.uhg .key-ramp i{width:120px;height:10px}
+.uhg .fam{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.uhg .fam button{text-align:left;padding:14px;line-height:1.35;font-size:14px}
+.uhg .fam b{display:block;font-weight:400;font-size:28px;line-height:1.1;margin-bottom:6px}
+.uhg .seeds{font-size:14px;color:var(--dim);margin:16px 0}
+.uhg .seeds div{position:relative;height:26px;border-bottom:1px solid #6b7072;margin:4px 0}
+.uhg .seeds i{position:absolute;bottom:0;width:2px;height:16px;background:#fff}
+.uhg .seeds i.z{height:8px;background:#6b7072}
+.uhg .cells{display:grid;grid-template-columns:2.4em repeat(5,minmax(0,1fr));gap:2px;font-size:13px;color:var(--dim);align-items:center}
+.uhg .cells button{border:0;padding:0;min-height:44px;font-size:14px;width:100%}
+.uhg .cells button[aria-pressed=true]{outline:2px dashed #fff;outline-offset:-3px}
+.uhg .evo{display:grid;grid-template-columns:9em minmax(0,1fr);gap:16px;margin-bottom:22px;font-size:15px}
+.uhg .evo div{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
+.uhg .evo canvas{aspect-ratio:1}
+.uhg .scroll{overflow-x:auto}
+.uhg table{border-collapse:collapse;font-size:15px;margin-top:12px}
+.uhg td,.uhg th{padding:7px 18px 7px 0;text-align:left;font-weight:400;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.uhg summary{cursor:pointer;padding:12px 0}
+.uhg .uhg-notes{padding:90px max(4vw,16px) 50px;color:var(--dim);font-size:14px;display:grid;grid-template-columns:repeat(2,minmax(0,64ch));gap:5vw}
+#tip{position:fixed;z-index:9;background:#fff;color:#000;padding:6px 10px;font-size:14px;line-height:1.35;pointer-events:none;max-width:240px;white-space:pre-line}
+#load{position:fixed;left:max(4vw,16px);bottom:4px;margin:0;font-size:14px}
+@media(max-width:900px){.uhg .head,.uhg .split,.uhg .wide-l,.uhg .uhg-notes{grid-template-columns:minmax(0,1fr)}
+.uhg .tall canvas{height:min(72vh,110vw)}
+.uhg .sq canvas{height:88vw}
+.uhg .five{grid-template-columns:repeat(2,minmax(0,1fr))}
+.uhg .fam{grid-template-columns:repeat(2,minmax(0,1fr))}
+.uhg .trio{grid-template-columns:minmax(0,1fr)}
+.uhg .sect{height:82vw}
+.uhg .evo{grid-template-columns:minmax(0,1fr);gap:6px}
+.uhg .title{top:11%}
+.uhg .key{gap:10px 28px}
+.uhg .key div{max-width:44%}}
+@media(max-width:520px){.uhg .four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.uhg .bars div{grid-template-columns:minmax(0,1fr)}
+.uhg h1{font-size:40px}
+.uhg .title p{font-size:16px}}
+@media(prefers-reduced-motion:reduce){}

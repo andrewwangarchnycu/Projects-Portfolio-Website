@@ -1,5 +1,8 @@
 /* Urban heat as a graph: every view below is drawn from results.json / design.json (see ../export_data.py). */
 (async () => {
+/* data sits next to this script; a host page may set window.UHG_FONT to draw labels in its own face */
+const BASE = new URL('.', document.currentScript ? document.currentScript.src : location.href);
+const FONT = window.UHG_FONT || 'Questrial,"Century Gothic",sans-serif';
 const $ = i => document.getElementById(i), T3 = THREE;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let moving = !still;
@@ -25,8 +28,8 @@ const showTip = (e, s) => { tip.hidden = !s; if (s) { tip.textContent = s; tip.s
 /* ---------- data ---------- */
 let R, D;
 try {
-  [R, D] = await Promise.all(['results.json', 'design.json'].map(async u => { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); return r.json(); }));
-  await Promise.race([document.fonts.load('16px Questrial'), new Promise(r => setTimeout(r, 2500))]);
+  [R, D] = await Promise.all(['results.json', 'design.json'].map(async u => { const r = await fetch(new URL(u, BASE)); if (!r.ok) throw Error(u + ' ' + r.status); return r.json(); }));
+  await Promise.race([document.fonts.load('16px ' + FONT.split(',')[0]), new Promise(r => setTimeout(r, 2500))]);
 } catch (e) { $('load').textContent = 'The model results did not load. Reload the page to try again.'; throw e; }
 $('load').remove();
 
@@ -82,7 +85,7 @@ class View {
     g.setTransform(d, 0, 0, d, 0, 0); if (this.over) this.over(g, this.cv.clientWidth, this.cv.clientHeight);
   }
 }
-const txt = (g, s, x, y, o = {}) => { g.font = `${o.size || 15}px Questrial,"Century Gothic",sans-serif`; g.textAlign = o.align || 'left'; g.lineWidth = 4; g.strokeStyle = '#000'; g.lineJoin = 'round'; g.strokeText(s, x, y); g.fillStyle = o.fill || '#f2f2ef'; g.fillText(s, x, y); };
+const txt = (g, s, x, y, o = {}) => { g.font = `${o.size || 15}px ${FONT}`; g.textAlign = o.align || 'left'; g.lineWidth = 4; g.strokeStyle = '#000'; g.lineJoin = 'round'; g.strokeText(s, x, y); g.fillStyle = o.fill || '#f2f2ef'; g.fillText(s, x, y); };
 const dash = (g, x, y, w, h) => { g.setLineDash([7, 5]); g.lineWidth = 2; g.strokeStyle = '#fff'; g.strokeRect(x, y, w, h); g.setLineDash([]); };
 
 /* ---------- shared 3D pieces ---------- */
@@ -145,7 +148,7 @@ const relInfo = [['contiguity', 'Neighbours', 'Each point of open ground to its 
   const upd = () => { L.forEach(([, d], i) => { pl[i].position.y = z(i); for (let j = 0; j < n; j++) { const u = (d[h][j] - rg[i][0]) / (rg[i][1] - rg[i][0]), big = j === hot; m.put(i * n + j, S.P[2 * j], S.P[2 * j + 1], z(i), big ? 5 : 3.5, big ? 5 : 3.5, big ? 2.5 : .5, big ? [255, 255, 255] : sh2(i, u)); } }); m.done(); pin.visible = hot >= 0; if (hot >= 0) pin.put([[S.P[2 * hot], S.P[2 * hot + 1], 0, S.P[2 * hot], S.P[2 * hot + 1], z(9) + 8]]); v.dirty = true; };
   v.tick = (dt, t) => { if (!v.held) v.az = -.7 + Math.sin(t * .08) * .12; };
   v.over = (g, w) => { if (x < .35) return; const s = w < 600 ? 13 : 15; L.forEach(([a], i) => { const c = [[-40, -40], [40, -40], [40, 40], [-40, 40]].map(p => v.px(...p, z(i))).sort((a, b) => b[0] - a[0])[0]; txt(g, a, Math.min(c[0] + 10, w - 4), c[1] + 5, {size: s, align: c[0] + 160 > w ? 'right' : 'left', fill: i === 9 ? '#fac228' : '#f2f2ef'}); }); };
-  let ord = []; const cv = $('matrix'), go = flat(cv, (g, w, H) => { const r = H / 10; ord = [...Array(n).keys()].sort((a, b) => S.U[h][a] - S.U[h][b]); [...L.keys()].reverse().forEach((i, y) => { ord.forEach((j, q) => { const u = (L[i][1][h][j] - rg[i][0]) / (rg[i][1] - rg[i][0]); g.fillStyle = css(sh2(i, u)); g.fillRect(q / n * w, y * r + 17, w / n + .6, r - 19); }); g.font = '13px Questrial,sans-serif'; g.fillStyle = '#d6d8d8'; g.fillText(L[i][0], 0, y * r + 13); }); if (hot >= 0) { g.fillStyle = '#fff'; g.fillRect(ord.indexOf(hot) / n * w - 1, 0, 2, H); } });
+  let ord = []; const cv = $('matrix'), go = flat(cv, (g, w, H) => { const r = H / 10; ord = [...Array(n).keys()].sort((a, b) => S.U[h][a] - S.U[h][b]); [...L.keys()].reverse().forEach((i, y) => { ord.forEach((j, q) => { const u = (L[i][1][h][j] - rg[i][0]) / (rg[i][1] - rg[i][0]); g.fillStyle = css(sh2(i, u)); g.fillRect(q / n * w, y * r + 17, w / n + .6, r - 19); }); g.font = '13px ' + FONT; g.fillStyle = '#d6d8d8'; g.fillText(L[i][0], 0, y * r + 13); }); if (hot >= 0) { g.fillStyle = '#fff'; g.fillRect(ord.indexOf(hot) / n * w - 1, 0, 2, H); } });
   const read = () => { $('mread').textContent = hot < 0 ? '' : L.map(([a, d, u]) => `${a} ${a === 'Shade' ? (d[h][hot] ? 'yes' : 'no') : d[h][hot].toFixed(u === '%' ? 0 : a === 'Sky view' ? 2 : 1) + (u && u !== '%' ? ' ' : '') + u}`).join(', ') + '.'; };
   const set = j => { hot = j; upd(); go(); read(); }; cv.onpointermove = e => { const b = cv.getBoundingClientRect(); set(ord[Math.max(0, Math.min(n - 1, (e.clientX - b.left) / b.width * n | 0))]); }; cv.onpointerdown = cv.onpointermove; cv.onkeydown = e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (d) { e.preventDefault(); set(ord[Math.max(0, Math.min(n - 1, ord.indexOf(hot) + d))]); } };
   slider('exp', 0, 0, q => { x = .02 + q / 100 * .98; v.look[2] = 10 + 78 * x; upd(); })(); slider('h2', 'o2', hh, q => { h = q; upd(); go(); read(); })(); set(ord[n - 1] ?? 0); }
