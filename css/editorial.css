@@ -165,9 +165,22 @@ h1, h2, h3 { font-weight: 500; letter-spacing: -.02em; }
 .project-head h1 { font-size: clamp(2.2rem, 5vw, 4rem); font-weight: 400; line-height: 1.02; letter-spacing: -.035em; max-width: 22ch; }
 .project-head .summary { font-size: 1.15rem; color: var(--ink-2); }
 .meta { border-top-color: var(--rule); }
-@media (min-width: 821px) { .meta > div:has(.pub small:not(:empty)) { grid-column: span 2; } }
-.meta .pub { display: block; margin-bottom: .55rem; }
-.meta .pub small { display: block; color: var(--ink-3); font-size: .82rem; }
+/* one row on desktop, columns weighted by what they hold: Year | Instructor | Publications | Tools */
+@media (min-width: 821px) {
+  .meta { display: flex; gap: 2.2rem; align-items: start; }
+  .meta > div { flex: 1.2 1 0; min-width: 0; }
+  .meta > [data-k="year"] { flex: 0 0 auto; min-width: 5.5rem; }
+  .meta > [data-k="pubs"] { flex-grow: 2.6; }
+  .meta > [data-k="tools"] { flex-grow: 1.4; }
+}
+@media (max-width: 820px) {
+  .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .meta > [data-k="pubs"], .meta > [data-k="tools"] { grid-column: 1 / -1; }
+}
+.meta dd { line-height: 1.45; }
+.meta .pub { display: block; margin-bottom: .8rem; }
+.meta .pub:last-child { margin-bottom: 0; }
+.meta .pub small { display: block; margin-top: .15rem; color: var(--ink-3); font-size: .82rem; }
 
 /* ---------- Project opener: main image centred, title on its lower edge ---------- */
 .project-hero { position: relative; margin: 1rem 0 0; }

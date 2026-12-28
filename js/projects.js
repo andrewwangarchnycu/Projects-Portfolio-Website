@@ -9,9 +9,11 @@
    featured  true = listed first
    category  one of the keys in CATEGORIES
    cover     card + hero image path
-   sections  [{ heading, body }]  body may contain HTML
+   sections  [{ heading, body, at?, before? }]  body may contain HTML
+             at: a chapter of the results ("#graph", or "hero" for their intro) to move the
+             section into once they load; before: an element in it to place the text ahead of
    demos     list of blocks shown after the text. Types:
-             { type: "stats",    title, items: [{ value, label }] }
+             { type: "stats",    title, items: [{ value, label }], into? }  into: "key" = the results' key figures
              { type: "process",  title, steps: [{ title, text }] }
              { type: "hf-space", title, src: "https://<user>-<space>.hf.space", height }
              { type: "video",    title, src: "assets/video/x.mp4" or YouTube URL, caption }
@@ -75,7 +77,7 @@ const PROJECTS = [
       "A graph neural network surrogate that predicts full-field, hourly UTCI heat stress from building morphology in near real time — replacing slow microclimate simulation and driving multi-objective optimization of building layouts and thermally comfortable walkways.",
     sections: [
       {
-        heading: "Problem",
+        heading: "Problem", at: "hero",
         body:
           "<p>Taiwan's cities sit in a hot-humid subtropical climate where summer humidity suppresses evaporative cooling and keeps outdoor pedestrian heat stress persistently high. High-fidelity tools such as CFD and Ladybug Tools are too slow for early-stage design, so microclimate is usually checked <em>after</em> the design is fixed.</p>" +
           "<p>Three gaps motivated this work:</p>" +
@@ -86,22 +88,22 @@ const PROJECTS = [
           "</ul>"
       },
       {
-        heading: "Approach",
+        heading: "Approach", at: "#graph",
         body:
           "<p>Buildings and air-evaluation points are encoded as distinct node types in a <strong>heterogeneous graph</strong>. A Relational Graph Convolutional Network learns spatial relations (semantic, contiguity, shadow, vegetation evapotranspiration, convective edges), and an <strong>LSTM</strong> encoder captures the hourly evolution of heat stress. Physics-informed soft constraints — radiative shading consistency, temporal smoothness and wind-obstruction regularization — keep predictions physically plausible, e.g. shaded areas never come out hotter than sunlit ones.</p>"
       },
       {
-        heading: "Real-world training data",
+        heading: "Real-world training data", at: "#graph",
         body:
           "<p>The training set is built entirely from real geography: OpenStreetMap building footprints and heights, ETH global canopy heights for tree shading, and hourly air temperature and humidity from the MOENV IoT sensor network, calibrated with CWB weather stations. <strong>300 real scenes</strong> across Hsinchu, Taoyuan, Miaoli and Taichung were simulated with the official Radiance / EnergyPlus engines.</p>"
       },
       {
-        heading: "Design application",
+        heading: "Design application", at: "#design",
         body:
           "<p>The predicted UTCI field drives a thermal-exposure-weighted walkway evaluation and an <strong>NSGA-II</strong> multi-objective search, jointly producing optimized building configurations and comfortable walking paths. The model is served through FastAPI and connected to Grasshopper, so designers can see heat-stress feedback while editing massing.</p>"
       },
       {
-        heading: "Ablation insight",
+        heading: "Ablation insight", at: "#validation", before: "details",
         body:
           "<p>A plain MLP baseline scored best on aggregate metrics (R² 0.9926) but can output physically contradictory fields such as shaded areas hotter than sunlit ones. Adding each physics loss slightly raised RMSE while enforcing a specific thermodynamic consistency — a deliberate trade of numeric accuracy for predictions an architect can trust.</p>"
       }
@@ -109,6 +111,7 @@ const PROJECTS = [
     demos: [
       {
         type: "stats",
+        into: "key",           // shown as the key figures of the interactive results
         title: "Results on unseen real test scenes",
         note: "V5-300 model · 166,188 test samples · Radiance / EnergyPlus ground truth",
         items: [
@@ -120,7 +123,7 @@ const PROJECTS = [
       },
       {
         type: "results",
-        title: "Interactive results",
+        title: "",            // no heading: the results open straight under the project text
         src: "demos/urban-heat-graph/",
         opener: true,          // its live map replaces the cover at the top of the page
         caption: "Precomputed V5-300 results. Drag the 3D views, scrub the hours, compare design variants."

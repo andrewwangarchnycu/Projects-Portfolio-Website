@@ -59,6 +59,32 @@ body.theme-dark .tone:hover img, body.theme-dark .tone.is-color img { filter: no
 .uhg .hero.no-atlas .title p { text-shadow: none; }
 .uhg .hero.no-atlas .key { position: static; margin-top: 2.5rem; }
 .uhg .hero.no-atlas .key dt { text-shadow: none; }
+.uhg .hero.no-atlas .key {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1.4rem 2rem;
+  padding-top: 1.1rem; border-top: 1px solid var(--line);
+}
+.uhg .hero.no-atlas .key div { max-width: none; justify-content: flex-end; }
+@media (max-width: 600px) { .uhg .hero.no-atlas .key { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 1.2rem; } }
+.uhg .key-note { margin: 1rem 0 0; font-size: .82rem; letter-spacing: .04em; color: var(--ink-3); }
+
+/* the project's own text, woven into the chapters (js/project.js, sections[].at) */
+.uhg .ctx-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0 5vw;
+  margin: 2.5rem 0;
+}
+.uhg .ctx h3 { margin: 0 0 .7rem; }
+.uhg .ctx p, .uhg .ctx li { color: var(--ink-2); max-width: 62ch; }
+.uhg .ctx p { margin: 0 0 .9rem; }
+.uhg .ctx ul { margin: 0 0 .9rem; padding-left: 1.2em; }
+.uhg .ctx li { margin-bottom: .35em; }
+.uhg .ctx strong { font-weight: 500; color: var(--ink); }
+.uhg .hero .ctx-row { margin-top: 3.5rem; }
+/* a lone section: label in the left column, text in the right, on the chapter heading's grid */
+@media (min-width: 901px) {
+  .uhg .ctx:only-child { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 5vw; }
+  .uhg .ctx:only-child > h3 { grid-column: 1; grid-row: 1 / span 20; padding-top: .25rem; }
+  .uhg .ctx:only-child > :not(h3) { grid-column: 2; }
+}
 .uhg nav {
   padding: 1rem max(calc((100vw - var(--maxw)) / 2 + 1.5rem), 1.25rem);
   gap: .4rem 1.8rem;

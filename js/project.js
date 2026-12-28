@@ -23,19 +23,24 @@
   // publications replace role; instructors are listed, and a team of "Individual" is left out
   const link = (url, text) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${text}</a>` : text;
   const pubs = p.publications || [], teachers = p.instructors || [];
+  // order: Year, Instructor, Publications, Tools; widths are weighted in css/editorial.css (data-k)
   const meta = [
-    ["Year", esc(p.year)],
+    ["Year", esc(p.year), "year"],
+    [teachers.length > 1 ? "Instructors" : "Instructor",
+     teachers.map(x => `<span class="pub">${link(x.url, esc(x.name))}<small>${esc(x.title)}</small></span>`).join(""), "people"],
+    ["Team", p.team && p.team !== "Individual" ? esc(p.team) : "", "people"],
     pubs.length
       ? [pubs.length > 1 ? "Publications" : "Publication",
-         pubs.map(x => `<span class="pub">${link(x.url, esc(x.title))}<small>${esc(x.venue)}</small></span>`).join("")]
-      : ["Role", esc(p.role)],
-    [teachers.length > 1 ? "Instructors" : "Instructor",
-     teachers.map(x => `<span class="pub">${link(x.url, esc(x.name))}<small>${esc(x.title)}</small></span>`).join("")],
-    ["Team", p.team && p.team !== "Individual" ? esc(p.team) : ""],
-    ["Tools", esc((p.tools || []).join(", "))]
-  ].filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+         pubs.map(x => `<span class="pub">${link(x.url, esc(x.title))}<small>${esc(x.venue)}</small></span>`).join(""), "pubs"]
+      : ["Role", esc(p.role), "role"],
+    ["Tools", esc((p.tools || []).join(", ")), "tools"]
+  ].filter(([, v]) => v).map(([k, v, w]) => `<div data-k="${w}"><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 
-  const sections = (p.sections || []).map(s => `<h2>${esc(s.heading)}</h2>${s.body}`).join("");
+  // a section with `at` belongs inside the interactive results; it waits hidden and moves there
+  // once they load (initResults), or shows here if they fail
+  const sections = (p.sections || []).map(s => s.at
+    ? `<div class="ctx" data-at="${esc(s.at)}"${s.before ? ` data-before="${esc(s.before)}"` : ""} hidden><h2>${esc(s.heading)}</h2>${s.body}</div>`
+    : `<h2>${esc(s.heading)}</h2>${s.body}`).join("");
 
   // main image large and centred, title and summary on its lower edge (below it on phones)
   root.innerHTML = `
@@ -63,7 +68,8 @@
 
   const renderers = {
     stats(d) {
-      return `<section class="block"><h2>${esc(d.title)}</h2>
+      // into: "key" — these figures replace the key figures of the interactive results
+      return `<section class="block"${d.into ? ` data-into="${esc(d.into)}" hidden` : ""}><h2>${esc(d.title)}</h2>
         <div class="stats">${d.items.map(i => `<div class="stat"><div class="stat-value">${esc(i.value)}</div><div class="stat-label">${esc(i.label)}</div></div>`).join("")}</div>
         ${d.note ? `<p class="caption">${esc(d.note)}</p>` : ""}</section>`;
     },
@@ -105,7 +111,7 @@
 
     // interactive results page written straight into this page (no iframe); see initResults
     results(d, i) {
-      return `<section class="block uhg-block"><h2>${esc(d.title)}</h2>
+      return `<section class="block uhg-block">${d.title ? `<h2>${esc(d.title)}</h2>` : ""}
         <div class="uhg" id="results-${i}"><p id="load">Loading model results…</p></div>
         ${d.caption ? `<p class="caption">${esc(d.caption)} <a href="${esc(d.src)}" target="_blank" rel="noopener">Open on its own ↗</a></p>` : ""}</section>`;
     },
@@ -179,6 +185,7 @@
           }, 200);
         }
         hero.querySelector("h1").setAttribute("aria-level", "2");
+        weave(hero, main);
         // appended after the loading line, so scroll anchoring cannot push the reader past the new content
         host.append(hero, ...main.children);
         if (foot) { const n = document.createElement("div"); n.className = "uhg-notes"; n.append(...foot.children); host.append(n); }
@@ -188,10 +195,50 @@
         await script(new URL("app.js", base).href);
       } catch (e) {
         console.error(e);
+        document.querySelectorAll(".prose .ctx[hidden], .block[data-into][hidden]").forEach(el => { el.hidden = false; });
         const load = host.querySelector("#load");
         if (load) load.innerHTML = `The interactive results did not load. <a href="${esc(d.src)}">Open them on their own page</a>.`;
       }
     };
+    // the project's own text and figures, woven into the chapters they explain
+    function weave(hero, main) {
+      const stats = document.querySelector(".block[data-into='key']");
+      const key = hero.querySelector(".key");
+      if (stats && key) {
+        const items = stats.querySelectorAll(".stat");
+        key.replaceChildren(key.firstElementChild, ...[...items].map(it => {
+          const div = document.createElement("div");
+          div.innerHTML = `<dt>${it.querySelector(".stat-label").innerHTML}</dt><dd>${it.querySelector(".stat-value").innerHTML}</dd>`;
+          return div;
+        }));
+        const note = stats.querySelector(".caption");
+        if (note) { note.className = "key-note"; key.after(note); }
+        stats.remove();
+      }
+      const groups = new Map();
+      document.querySelectorAll(".prose .ctx[data-at]").forEach(el => {
+        const k = el.dataset.at + "|" + (el.dataset.before || "");
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(el);
+      });
+      groups.forEach(list => {
+        const at = list[0].dataset.at, before = list[0].dataset.before;
+        const row = document.createElement("div");
+        row.className = "ctx-row";
+        list.forEach(el => {
+          const h = document.createElement("h3");
+          h.textContent = el.querySelector("h2").textContent;
+          el.querySelector("h2").replaceWith(h);
+          el.hidden = false;
+          row.append(el);
+        });
+        const sec = at === "hero" ? null : main.querySelector(at);
+        if (!sec) return hero.append(row);
+        const ref = before && sec.querySelector(before);
+        if (ref) ref.before(row); else (sec.querySelector(".head") || sec.firstChild).after(row);
+      });
+    }
+
     if (opener || !("IntersectionObserver" in window)) return start();   // at the top of the page: load now
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: "150% 0px" });
     io.observe(host);

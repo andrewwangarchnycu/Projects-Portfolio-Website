@@ -29,13 +29,12 @@
       </div>`;
   }
 
-  // first featured project: wide banner with vertical label (editorial cover)
+  // first featured project: wide banner (editorial cover)
   function feature(p, i) {
     return `
       <a class="feature tone" href="${href(p)}">
         <div class="feature-media">
           ${media(p)}
-          <span class="vert">${esc(catOf(p))}</span>
         </div>
         <div class="feature-body">
           <h2>${esc(p.title)}</h2>
