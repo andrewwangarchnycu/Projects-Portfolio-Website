@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Taipei What-If — live urban dashboard</title>
+  <meta name="description" content="Live urban dashboard of Taipei: mobility, environment, population and risk, built from open government data.">
+  <meta name="theme-color" content="#07080a">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="css/style.css?v=4">
+</head>
+<body>
+  <div id="map"></div>
+  <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="scan" aria-hidden="true"></div>
+
+  <header class="brand">
+    <h1>Taipei <span>What-If</span></h1>
+    <p><span id="live" class="live">Live</span><span id="clock">--:--:-- TPE</span></p>
+  </header>
+
+  <nav id="themes" class="themes" aria-label="Themes">
+    <button data-theme="mobility" class="on"><em>01</em>Mobility</button>
+    <button data-theme="environment"><em>02</em>Environment</button>
+    <button data-theme="population"><em>03</em>Population</button>
+    <button data-theme="risk"><em>04</em>Urban risk</button>
+    <button data-theme="metro"><em>05</em>Metro</button>
+  </nav>
+
+  <aside class="panel" aria-live="polite">
+    <div class="panel-head">
+      <span id="theme-no" class="no">01</span>
+      <h2 id="theme-title">Mobility</h2>
+    </div>
+    <p id="theme-lede" class="lede"></p>
+    <div id="modes" class="modes"></div>
+    <div id="hourctl" class="hourctl" hidden>
+      <output id="hour-out">08:00</output>
+      <input id="hour" type="range" min="0" max="23" step="1" value="8" aria-label="Hour of day">
+      <button id="play" class="mode">Play day</button>
+    </div>
+    <div id="kpis" class="kpis"></div>
+    <div class="chart">
+      <div id="hist" class="hist"></div>
+      <p id="hist-label" class="cap"></p>
+    </div>
+    <div class="legend">
+      <p id="legend-name" class="cap"></p>
+      <div id="legend-bar" class="bar"></div>
+      <p class="ends"><span id="legend-lo"></span><span id="legend-hi"></span></p>
+    </div>
+    <p id="stamp" class="stamp"></p>
+  </aside>
+
+  <footer class="hud">
+    <span id="coord">25.0550°N  121.5450°E</span>
+    <span id="cam"></span>
+    <span class="keys">Keys 1–5 · drag to orbit</span>
+  </footer>
+
+  <details class="sources">
+    <summary>Sources</summary>
+    <ul>
+      <li>YouBike 2.0 Taipei, live station status — Taipei City Department of Transportation</li>
+      <li>Air-quality micro sensors (PM2.5, temperature, humidity) — Ministry of Environment, via Civil IoT Taiwan SensorThings API; listed on data.taipei</li>
+      <li>Weather and air quality — Open-Meteo (model data, CC BY 4.0)</li>
+      <li>Metro hourly ridership (origin–destination) and route stations — Taipei Rapid Transit Corporation, data.taipei</li>
+      <li>Village boundaries, population by village, liquefaction potential, rainfall ponding simulation, parks, rivers, pumping stations, MRT stations — data.taipei</li>
+      <li>Live trains — estimated from Taipei Metro platform arrival boards and run times, Transport Data eXchange (TDX), through this project’s Cloudflare Worker</li>
+      <li>Evacuation shelters — Ministry of the Interior, via data.gov.tw</li>
+      <li>Basemap — © CARTO, © OpenStreetMap contributors</li>
+    </ul>
+  </details>
+
+  <p id="error" class="error" hidden></p>
+
+  <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/deck.gl@9.4.2/dist.min.js"></script>
+  <script src="js/config.js?v=5"></script>
+  <script src="js/field.js?v=4"></script>
+  <script src="js/sensors.js?v=4"></script>
+  <script src="js/metrolive.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
+</body>
+</html>

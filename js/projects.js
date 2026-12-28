@@ -19,6 +19,9 @@
              { type: "map",      title, dataset: "districts", caption }
              { type: "chart",    title, dataset: "greenspace", caption }
    links     [{ label, url }]
+   subtitle      optional line under the title
+   publications  [{ venue, title, url }]  shown instead of role
+   instructors   [{ name, title, url }]   shown instead of team; team "Individual" is never shown
    ========================================================= */
 
 const CATEGORIES = {
@@ -55,6 +58,15 @@ const PROJECTS = [
     year: "2026",
     role: "Researcher — Master's thesis",
     team: "Individual",
+    publications: [
+      { venue: "Master's thesis, NYCU, 2026",
+        title: "Optimization of Open Space Pedestrian Routes and Building Morphology Shading Design Considering Urban Pedestrian Thermal Comfort",
+        url: "https://hdl.handle.net/20.500.14371/90982" },
+      { venue: "eCAADe 2026 conference paper",
+        title: "Building Morphology and Urban Open Space Optimization: A Physics-Informed Graph Neural Network Approach",
+        url: "https://doi.org/10.52842/conf.ecaade.2026.1.201" }
+    ],
+    instructors: [{ name: "Dr. Jun-Hao Hou", title: "Director of GIA AIL", url: "https://giaail.github.io/en/people/" }],
     tools: ["PyTorch", "PyTorch Geometric", "Ladybug Tools", "Radiance", "EnergyPlus", "OpenStreetMap", "FastAPI", "Grasshopper", "NSGA-II"],
     cover: "assets/img/pi-st-gnn-ground-field.jpg",
     summary:
@@ -143,6 +155,66 @@ const PROJECTS = [
     ],
     links: [
       { label: "Code on GitHub", url: "https://github.com/andrewwangarchnycu/Physics-Informed-ST-GNN" }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "taipei-what-if",
+    category: "urban-viz",
+    title: "Taipei What-If",
+    subtitle: "A Big Data Based Design Studio",
+    year: "2023",
+    instructors: [
+      { name: "Roy Yu-Ta Lin", title: "Head of Urban Informatics, City Science Lab @ Taipei Tech" },
+      { name: "Dr. Jun-Hao Hou", title: "Director of GIA AIL", url: "https://giaail.github.io/en/people/" }
+    ],
+    tools: ["MapLibre GL", "deck.gl", "CARTO Basemaps", "Python", "Cloudflare Workers", "TDX API", "Open-Meteo", "Taipei Open Data"],
+    cover: "assets/img/taipei-what-if-metro.jpg",
+    summary:
+      "A live urban dashboard of Taipei built from open government data: bike share, weather and air, population, flood and liquefaction risk, and metro ridership with trains placed in real time.",
+    sections: [
+      {
+        heading: "Question",
+        body:
+          "<p>Before asking what Taipei could become, a studio needs to see how the city behaves now. The dashboard puts mobility, climate, people, risk and transit on one map, so each design question can start from the same evidence.</p>"
+      },
+      {
+        heading: "Five themes",
+        body:
+          "<ul>" +
+          "<li><strong>Mobility</strong> — every YouBike station as a column, height for bikes available, colour for how empty the dock is; refreshed each minute.</li>" +
+          "<li><strong>Environment</strong> — heat, wind, PM2.5 and humidity fields over the basin from a weather model, with wind streaks and parks.</li>" +
+          "<li><strong>Population</strong> — 456 villages extruded by density, with shares of residents aged 65+ and under 15.</li>" +
+          "<li><strong>Urban risk</strong> — ponding depth in a 130 mm/h storm, soil liquefaction potential and evacuation shelter capacity.</li>" +
+          "<li><strong>Metro</strong> — hourly entries and exits per station on an average weekday or weekend, the busiest trips as arcs, and trains running now.</li>" +
+          "</ul>"
+      },
+      {
+        heading: "Live data",
+        body:
+          "<p>Bike, weather and air data are read straight from public APIs in the browser. Live trains come from the national transport data platform (TDX) through a small Cloudflare Worker that keeps the access key off the page. TDX publishes arrival times for each platform, not train positions, so each train is placed by working back from its next arrival along the scheduled run times.</p>"
+      }
+    ],
+    demos: [
+      {
+        type: "embed",
+        title: "Live dashboard",
+        src: "demos/taipei-what-if/index.html",
+        height: 760,
+        caption: "Keys 1–5 switch themes. Drag to orbit; the camera turns slowly when idle."
+      },
+      {
+        type: "gallery",
+        title: "Figures",
+        images: [
+          { src: "assets/img/taipei-what-if-metro.jpg", alt: "Metro lines with station ridership columns, busiest trips as arcs and live trains", caption: "Metro: riders entering and leaving each station this hour, the busiest trips, and trains running now." },
+          { src: "assets/img/taipei-what-if-mobility.jpg", alt: "YouBike stations as columns over Taipei", caption: "Mobility: live YouBike stations; height is bikes available, colour is how empty the dock is." },
+          { src: "assets/img/taipei-what-if-environment.jpg", alt: "Apparent temperature field with wind streaks over the Taipei basin", caption: "Environment: apparent temperature from a weather model, with wind streaks and parks." },
+          { src: "assets/img/taipei-what-if-population.jpg", alt: "Villages extruded by population density", caption: "Population: villages raised by residents per km²." },
+          { src: "assets/img/taipei-what-if-risk.jpg", alt: "Rainfall ponding depth map", caption: "Urban risk: ponding depth in a 130 mm/h design storm." }
+        ]
+      }
     ]
   },
 

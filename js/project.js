@@ -16,25 +16,38 @@
     return;
   }
 
-  const cat = CATEGORIES[p.category];
   if (p.theme === "dark") document.body.classList.add("theme-dark");
   document.title = `${p.title} — ${document.title.split("—").pop().trim()}`;
 
   /* ---------- Header + text ---------- */
+  // publications replace role; instructors are listed, and a team of "Individual" is left out
+  const link = (url, text) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${text}</a>` : text;
+  const pubs = p.publications || [], teachers = p.instructors || [];
   const meta = [
-    ["Year", p.year], ["Role", p.role], ["Team", p.team], ["Tools", (p.tools || []).join(", ")]
-  ].filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
+    ["Year", esc(p.year)],
+    pubs.length
+      ? [pubs.length > 1 ? "Publications" : "Publication",
+         pubs.map(x => `<span class="pub">${link(x.url, esc(x.title))}<small>${esc(x.venue)}</small></span>`).join("")]
+      : ["Role", esc(p.role)],
+    [teachers.length > 1 ? "Instructors" : "Instructor",
+     teachers.map(x => `<span class="pub">${link(x.url, esc(x.name))}<small>${esc(x.title)}</small></span>`).join("")],
+    ["Team", p.team && p.team !== "Individual" ? esc(p.team) : ""],
+    ["Tools", esc((p.tools || []).join(", "))]
+  ].filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 
   const sections = (p.sections || []).map(s => `<h2>${esc(s.heading)}</h2>${s.body}`).join("");
 
+  // main image large and centred, title and summary on its lower edge (below it on phones)
   root.innerHTML = `
-    <header class="project-head">
-      <p class="eyebrow">${esc(cat?.label ?? p.category)}${p.sample ? ` <span class="sample-badge">Sample content</span>` : ""}</p>
-      <h1>${esc(p.title)}</h1>
-      <p class="summary">${esc(p.summary)}</p>
-      <dl class="meta">${meta}</dl>
+    <header class="project-hero">
+      <div class="ph-media tone"><img src="${esc(p.cover)}" alt="${esc(p.title)} cover image"></div>
+      <div class="ph-text">
+        <h1>${esc(p.title)}${p.sample ? ` <span class="sample-badge">Sample content</span>` : ""}</h1>
+        ${p.subtitle ? `<p class="subtitle">${esc(p.subtitle)}</p>` : ""}
+        <p class="summary">${esc(p.summary)}</p>
+      </div>
     </header>
-    <div class="hero-img tone"><img src="${esc(p.cover)}" alt="${esc(p.title)} cover image"></div>
+    <dl class="meta">${meta}</dl>
     <div class="prose">${sections}</div>
     <div id="demos"></div>
     ${(p.links || []).length ? `
