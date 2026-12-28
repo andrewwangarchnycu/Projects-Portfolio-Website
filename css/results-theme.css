@@ -52,6 +52,13 @@ body.theme-dark .tone:hover img, body.theme-dark .tone.is-color img { filter: no
   padding: 0;   /* css/style.css pads its own .hero */
 }
 .uhg .hero h1 { max-width: none; }
+/* when the map has moved up to the page opener, the rest of the opener reads as a plain intro */
+.uhg .hero.no-atlas { width: auto; margin-left: 0; height: auto; min-height: 0; overflow: visible; }
+.uhg .hero.no-atlas nav { padding: .4rem 0 0; }
+.uhg .hero.no-atlas .title { position: static; max-width: 62ch; margin-top: 2.5rem; pointer-events: auto; }
+.uhg .hero.no-atlas .title p { text-shadow: none; }
+.uhg .hero.no-atlas .key { position: static; margin-top: 2.5rem; }
+.uhg .hero.no-atlas .key dt { text-shadow: none; }
 .uhg nav {
   padding: 1rem max(calc((100vw - var(--maxw)) / 2 + 1.5rem), 1.25rem);
   gap: .4rem 1.8rem;

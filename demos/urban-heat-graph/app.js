@@ -111,7 +111,7 @@ const pick = (id, fn) => $(id).addEventListener('click', e => { const b = e.targ
 /* ---------- opening: the region ---------- */
 { const A = R.atlas, c = dec(A.cells, Uint16Array), k = dec(A.cnt, Uint16Array), N = k.length, W = 75, H = 128;
   const X = u => (u - .5) * W, Y = v => (v - .5) * H;
-  const v = new View('atlas', {az: -.95, el: .62, span: 88, wide: 1.2, look: [2, 6, 0], shift: [.34, .06]});
+  const v = new View('atlas', {az: -.95, el: .62, span: 88, wide: 1.2, look: [2, 6, 0], shift: window.UHG_ATLAS_SHIFT || [.34, .06]});   // host pages may centre the map
   const b = cubes(N); for (let i = 0; i < N; i++) { const q = Math.min(1, k[i] / 60), g = 50 + 130 * Math.sqrt(q); b.put(i, X(c[2 * i] / A.w), Y(c[2 * i + 1] / A.h), 0, .24, .24, .08 + q * 1.1, [g, g, g + 3]); } b.done(); v.scene.add(b);
   const lo = 34, hi = 52, s = cubes(300), grow = p => { A.sites.forEach((q, i) => { const u = (q[2] - lo) / (hi - lo), e = Math.max(.02, Math.min(1, p * 2.2 - q[1] * 1.2)); s.put(i, X(q[0]), Y(q[1]), 0, .55, .55, (1.2 + Math.max(0, u) * 15) * (1 - (1 - e) ** 3), HEAT(.18 + .82 * u)); }); s.done(); };
   v.scene.add(s); grow(moving ? 0 : 1); let done = !moving;

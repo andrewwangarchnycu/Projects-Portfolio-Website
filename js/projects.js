@@ -22,6 +22,7 @@
    subtitle      optional line under the title
    publications  [{ venue, title, url }]  shown instead of role
    instructors   [{ name, title, url }]   shown instead of team; team "Individual" is never shown
+   coverAlt      text alternative for the cover
    ========================================================= */
 
 const CATEGORIES = {
@@ -68,7 +69,8 @@ const PROJECTS = [
     ],
     instructors: [{ name: "Dr. Jun-Hao Hou", title: "Director of GIA AIL", url: "https://giaail.github.io/en/people/" }],
     tools: ["PyTorch", "PyTorch Geometric", "Ladybug Tools", "Radiance", "EnergyPlus", "OpenStreetMap", "FastAPI", "Grasshopper", "NSGA-II"],
-    cover: "assets/img/pi-st-gnn-ground-field.jpg",
+    cover: "assets/img/pi-st-gnn-atlas.jpg",   // static: Work page; the project page swaps in the live map (results.opener)
+    coverAlt: "Axonometric map of north-west Taiwan. Grey columns show building density, coloured columns the 300 sampled sites, taller and brighter where the simulated 14:00 heat index is higher.",
     summary:
       "A graph neural network surrogate that predicts full-field, hourly UTCI heat stress from building morphology in near real time — replacing slow microclimate simulation and driving multi-objective optimization of building layouts and thermally comfortable walkways.",
     sections: [
@@ -120,6 +122,7 @@ const PROJECTS = [
         type: "results",
         title: "Interactive results",
         src: "demos/urban-heat-graph/",
+        opener: true,          // its live map replaces the cover at the top of the page
         caption: "Precomputed V5-300 results. Drag the 3D views, scrub the hours, compare design variants."
       },
       {

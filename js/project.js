@@ -40,7 +40,7 @@
   // main image large and centred, title and summary on its lower edge (below it on phones)
   root.innerHTML = `
     <header class="project-hero">
-      <div class="ph-media tone"><img src="${esc(p.cover)}" alt="${esc(p.title)} cover image"></div>
+      <div class="ph-media tone"><img src="${esc(p.cover)}" alt="${esc(p.coverAlt || p.title + " cover image")}"></div>
       <div class="ph-text">
         <h1>${esc(p.title)}${p.sample ? ` <span class="sample-badge">Sample content</span>` : ""}</h1>
         ${p.subtitle ? `<p class="subtitle">${esc(p.subtitle)}</p>` : ""}
@@ -150,6 +150,7 @@
      ========================================================= */
   function initResults(host, d) {
     if (!host) return;
+    const opener = d.opener ? document.querySelector(".ph-media") : null;
     const base = new URL(d.src, location.href);
     const script = src => new Promise((ok, fail) => {
       const s = document.createElement("script");
@@ -163,6 +164,20 @@
         const doc = new DOMParser().parseFromString(await r.text(), "text/html");
         const hero = doc.querySelector("header.hero"), main = doc.querySelector("main"), foot = doc.querySelector("footer");
         hero.removeAttribute("id");
+        // the live map takes the cover's place; the static image stays until the map has drawn
+        if (opener) {
+          const cv = hero.querySelector("canvas#atlas");
+          cv.setAttribute("aria-label", p.coverAlt || cv.getAttribute("aria-label"));
+          opener.classList.add("ph-live");
+          opener.append(cv);
+          hero.classList.add("no-atlas");
+          window.UHG_ATLAS_SHIFT = [-0.2, 0.02];
+          const drawn = setInterval(() => {
+            if (document.getElementById("load")) return;
+            clearInterval(drawn);
+            setTimeout(() => opener.classList.add("ph-drawn"), 400);
+          }, 200);
+        }
         hero.querySelector("h1").setAttribute("aria-level", "2");
         // appended after the loading line, so scroll anchoring cannot push the reader past the new content
         host.append(hero, ...main.children);
@@ -177,7 +192,7 @@
         if (load) load.innerHTML = `The interactive results did not load. <a href="${esc(d.src)}">Open them on their own page</a>.`;
       }
     };
-    if (!("IntersectionObserver" in window)) return start();
+    if (opener || !("IntersectionObserver" in window)) return start();   // at the top of the page: load now
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: "150% 0px" });
     io.observe(host);
   }
