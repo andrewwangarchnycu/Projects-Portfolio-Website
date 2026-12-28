@@ -104,6 +104,13 @@ const PROJECTS = [
         ]
       },
       {
+        type: "embed",
+        title: "Interactive results",
+        src: "demos/urban-heat-graph/index.html",
+        height: 820,
+        caption: "Precomputed V5-300 results. Drag the 3D views, scrub the hours, compare design variants."
+      },
+      {
         type: "process",
         title: "Pipeline",
         steps: [
