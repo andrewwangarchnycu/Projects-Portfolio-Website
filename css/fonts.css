@@ -1,0 +1,15 @@
+/* Site typeface. Each weight is matched by installed face name, so a computer whose "Helvetica Neue"
+   is only a light cut falls back to Arial instead of drawing every weight light.
+   400 regular, 500 medium, 700 bold (600 and up use the bold face). */
+@font-face {
+  font-family: "Site Sans"; font-weight: 400;
+  src: local("Helvetica Neue"), local("HelveticaNeue"), local("Arial"), local("ArialMT");
+}
+@font-face {
+  font-family: "Site Sans"; font-weight: 500;
+  src: local("Helvetica Neue Medium"), local("HelveticaNeue-Medium"), local("Arial"), local("ArialMT");
+}
+@font-face {
+  font-family: "Site Sans"; font-weight: 700;
+  src: local("Helvetica Neue Bold"), local("HelveticaNeue-Bold"), local("Arial Bold"), local("Arial-BoldMT");
+}

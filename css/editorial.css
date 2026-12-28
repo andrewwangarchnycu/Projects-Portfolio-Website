@@ -4,7 +4,7 @@
    uppercase display titles, grayscale images that turn colour on hover / tap.
    ========================================================= */
 :root {
-  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font: "Site Sans", Arial, sans-serif;   /* css/fonts.css */
   --bg: #ffffff;
   --bg-soft: #f3f3f2;
   --ink: #111111;

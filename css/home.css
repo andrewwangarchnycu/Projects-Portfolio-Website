@@ -3,7 +3,7 @@
    page content behind them, so the field and grain are absolutely positioned in the page and sized
    to the large viewport, not fixed. */
 :root {
-  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font: "Site Sans", Arial, sans-serif;   /* css/fonts.css */
   --ink: #111;
   --overhang: 0px;   /* extra field below the screen; phones set it so the field also fills the strip under Safari's collapsed toolbar */
 }
@@ -45,7 +45,7 @@ body {
 
 .home-name {
   margin: 0 0 clamp(1.6rem, 4vh, 2.6rem);
-  font-weight: 300;
+  font-weight: 700;
   font-size: clamp(1.07rem, 3.67vw, 3.33rem);
   line-height: 1;
   letter-spacing: -.02em;
@@ -61,7 +61,7 @@ body {
   display: inline-flex; align-items: center;
   padding: .78rem 1.6rem;
   border-radius: 999px;
-  font-size: 1.05rem; font-weight: 400; letter-spacing: .01em;
+  font-size: 1.05rem; font-weight: 700; letter-spacing: .01em;
   color: var(--ink); text-decoration: none;
   background: rgba(255,255,255,.14);
   -webkit-backdrop-filter: blur(22px);
