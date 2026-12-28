@@ -55,7 +55,7 @@ const PROJECTS = [
     role: "Researcher — Master's thesis",
     team: "Individual",
     tools: ["PyTorch", "PyTorch Geometric", "Ladybug Tools", "Radiance", "EnergyPlus", "OpenStreetMap", "FastAPI", "Grasshopper", "NSGA-II"],
-    cover: "assets/img/cover-ml.svg",
+    cover: "assets/img/pi-st-gnn-ground-field.jpg",
     summary:
       "A graph neural network surrogate that predicts full-field, hourly UTCI heat stress from building morphology in near real time — replacing slow microclimate simulation and driving multi-objective optimization of building layouts and thermally comfortable walkways.",
     sections: [
@@ -132,10 +132,12 @@ const PROJECTS = [
         type: "gallery",
         title: "Figures",
         images: [
-          { src: "assets/img/cover-ml.svg", alt: "Predicted UTCI field over a site", caption: "Predicted vs. simulated UTCI field (replace with thesis figure)." },
-          { src: "assets/img/cover-ml.svg", alt: "Training curves", caption: "Training / validation loss and R² by epoch (replace with thesis figure)." },
-          { src: "assets/img/cover-ml.svg", alt: "NSGA-II Pareto front", caption: "NSGA-II Pareto front and selected building configurations (replace)." },
-          { src: "assets/img/cover-ml.svg", alt: "Thermal-comfort walkway", caption: "Thermal-exposure-weighted walkway result (replace)." }
+          { src: "assets/img/pi-st-gnn-urban-graph.jpg", alt: "Exploded view of one site as graph layers above its buildings", caption: "One site as a graph: buildings and trees on top, open-ground points below, joined by typed edges." },
+          { src: "assets/img/pi-st-gnn-feature-stack.jpg", alt: "Nine feature layers and the predicted heat index stacked above a site", caption: "Nine input features per ground point, with the predicted heat index on top." },
+          { src: "assets/img/pi-st-gnn-message-passing.jpg", alt: "Columns around one target point showing influence", caption: "Message passing: how strongly each neighbour moved the prediction at one spot at 14:00." },
+          { src: "assets/img/pi-st-gnn-space-time.jpg", alt: "Hourly voxels of predicted heat above a site", caption: "Space-time volume: height is time, 08:00 to 18:00; only the hottest hours and places are shown." },
+          { src: "assets/img/pi-st-gnn-validation.jpg", alt: "Predicted against simulated UTCI, with error by hour and by site", caption: "Validation on 45 unseen sites against Radiance / EnergyPlus simulation, with RMSE by hour and by site." },
+          { src: "assets/img/pi-st-gnn-design-variant.jpg", alt: "Courtyard massing with trees and its predicted heat field", caption: "Design feedback: a six-storey court with 24 trees, 2.4 °C cooler on day-mean UTCI than two-storey slabs without trees (average of three retrained models, hypothetical site)." }
         ]
       }
     ],
