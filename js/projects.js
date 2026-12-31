@@ -234,7 +234,7 @@ const PROJECTS = [
     title: "OSM Urban Analytics",
     subtitle: "A Grasshopper Python Toolkit · CDRF 2026 / DigitalFUTURES Workshop 18",
     year: "2026",
-    role: "Toolkit development",
+    role: "Workshop Tutor and Toolkit development",
     tools: ["Python", "Grasshopper", "Rhino", "OpenStreetMap", "Overpass API", "NumPy", "Matplotlib"],
     cover: "assets/img/cdrf26-cover.jpg",
     coverAlt: "Axonometric of Xinyi District, Taipei: 1,286 OpenStreetMap buildings extruded and coloured by land use over a road network shaded by integration.",
