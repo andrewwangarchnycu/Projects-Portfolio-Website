@@ -57,7 +57,8 @@ const PROJECTS = [
     featured: true,
     theme: "dark",        // black project page (css/results-theme.css)
     category: "ml",
-    title: "Physics-Informed Spatio-Temporal GNN for Urban Thermal Comfort",
+    title: "ShadeGraph",
+    subtitle: "Physics-Informed Spatio-Temporal GNN for Urban Thermal Comfort",
     year: "2026",
     role: "Researcher — Master's thesis",
     team: "Individual",
@@ -70,9 +71,9 @@ const PROJECTS = [
         url: "https://doi.org/10.52842/conf.ecaade.2026.1.201" }
     ],
     instructors: [{ name: "Dr. Jun-Hao Hou", title: "Director of GIA AIL", url: "https://giaail.github.io/en/people/" }],
-    tools: ["PyTorch", "PyTorch Geometric", "Ladybug Tools", "Radiance", "EnergyPlus", "OpenStreetMap", "FastAPI", "Grasshopper", "NSGA-II"],
+    tools: ["PyTorch", "PyTorch Geometric", "Ladybug Tools", "Radiance", "EnergyPlus", "NLSC 3D buildings", "OpenStreetMap", "FastAPI", "Grasshopper", "NSGA-II"],
     cover: "assets/img/pi-st-gnn-atlas.jpg",   // static: Work page; the project page swaps in the live map (results.opener)
-    coverAlt: "Axonometric map of north-west Taiwan. Grey columns show building density, coloured columns the 300 sampled sites, taller and brighter where the simulated 14:00 heat index is higher.",
+    coverAlt: "Axonometric map of north-west Taiwan. Grey columns show building density, coloured columns the 332 real sites, taller and brighter where the simulated 14:00 heat index is higher.",
     summary:
       "A graph neural network surrogate that predicts full-field, hourly UTCI heat stress from building morphology in near real time — replacing slow microclimate simulation and driving multi-objective optimization of building layouts and thermally comfortable walkways.",
     sections: [
@@ -95,7 +96,7 @@ const PROJECTS = [
       {
         heading: "Real-world training data", at: "#graph",
         body:
-          "<p>The training set is built entirely from real geography: OpenStreetMap building footprints and heights, ETH global canopy heights for tree shading, and hourly air temperature and humidity from the MOENV IoT sensor network, calibrated with CWB weather stations. <strong>300 real scenes</strong> across Hsinchu, Taoyuan, Miaoli and Taichung were simulated with the official Radiance / EnergyPlus engines.</p>"
+          "<p>The current model (V6) was trained on 210 real sites in Hsinchu and 96 design variants. Building footprints and heights come from the national 3D building data (NLSC), tree shading from ETH global canopy heights, and hourly weather from MOENV IoT sensors and CWB stations matched to each site. Every scene was simulated with the official Radiance / EnergyPlus engines, and <strong>77 further real sites</strong> were held back for testing.</p>"
       },
       {
         heading: "Design application", at: "#design",
@@ -105,7 +106,7 @@ const PROJECTS = [
       {
         heading: "Ablation insight", at: "#validation", before: "details",
         body:
-          "<p>A plain MLP baseline scored best on aggregate metrics (R² 0.9926) but can output physically contradictory fields such as shaded areas hotter than sunlit ones. Adding each physics loss slightly raised RMSE while enforcing a specific thermodynamic consistency — a deliberate trade of numeric accuracy for predictions an architect can trust.</p>"
+          "<p>In the ablation study of the previous model (V5), a plain MLP baseline scored best on aggregate metrics (R² 0.9926) but can output physically contradictory fields such as shaded areas hotter than sunlit ones. Adding each physics loss slightly raised RMSE while enforcing a specific thermodynamic consistency — a deliberate trade of numeric accuracy for predictions an architect can trust.</p>"
       }
     ],
     demos: [
@@ -113,12 +114,12 @@ const PROJECTS = [
         type: "stats",
         into: "key",           // shown as the key figures of the interactive results
         title: "Results on unseen real test scenes",
-        note: "V5-300 model · 166,188 test samples · Radiance / EnergyPlus ground truth",
+        note: "V6 model · 77 unseen real sites, 256,641 test samples · Radiance / EnergyPlus ground truth",
         items: [
-          { value: "0.9753", label: "R² (coefficient of determination)" },
-          { value: "0.83 °C", label: "RMSE — far below the 6 °C UTCI class interval" },
-          { value: "0.52 °C", label: "MAE" },
-          { value: "93.9%", label: "Heat-stress class accuracy" }
+          { value: "0.996", label: "R² (coefficient of determination)" },
+          { value: "0.25 °C", label: "RMSE, with simulated radiant temperature" },
+          { value: "0.64 °C", label: "RMSE, with radiant temperature estimated as in the design tool" },
+          { value: "97.5%", label: "Heat-stress class accuracy" }
         ]
       },
       {
@@ -126,16 +127,16 @@ const PROJECTS = [
         title: "",            // no heading: the results open straight under the project text
         src: "demos/urban-heat-graph/",
         opener: true,          // its live map replaces the cover at the top of the page
-        caption: "Precomputed V5-300 results. Drag the 3D views, scrub the hours, compare design variants."
+        caption: "Precomputed V6 results. Drag the 3D views, scrub the hours, compare design variants."
       },
       {
         type: "process",
         title: "Pipeline",
         steps: [
-          { title: "Real scenes", text: "OSM buildings, ETH canopy, IoT + CWB weather; 300 sites selected." },
+          { title: "Real scenes", text: "NLSC and OSM buildings, ETH canopy, IoT + CWB weather; 332 real sites and 96 design variants." },
           { title: "Simulation", text: "Radiance / EnergyPlus UTCI fields per scene, hourly 08:00–18:00." },
           { title: "Heterogeneous graph", text: "Building + air nodes; semantic, contiguity, shadow, vegetation and convective edges." },
-          { title: "PI-ST-GNN", text: "R-GCN + LSTM with physics-informed losses." },
+          { title: "Graph model", text: "R-GCN + LSTM with physics-informed losses." },
           { title: "Deployment", text: "FastAPI service + Grasshopper component for live feedback." },
           { title: "Optimization", text: "NSGA-II search over morphology and thermally comfortable walkways." }
         ]
@@ -154,8 +155,8 @@ const PROJECTS = [
           { src: "assets/img/pi-st-gnn-feature-stack.jpg", alt: "Nine feature layers and the predicted heat index stacked above a site", caption: "Nine input features per ground point, with the predicted heat index on top." },
           { src: "assets/img/pi-st-gnn-message-passing.jpg", alt: "Columns around one target point showing influence", caption: "Message passing: how strongly each neighbour moved the prediction at one spot at 14:00." },
           { src: "assets/img/pi-st-gnn-space-time.jpg", alt: "Hourly voxels of predicted heat above a site", caption: "Space-time volume: height is time, 08:00 to 18:00; only the hottest hours and places are shown." },
-          { src: "assets/img/pi-st-gnn-validation.jpg", alt: "Predicted against simulated UTCI, with error by hour and by site", caption: "Validation on 45 unseen sites against Radiance / EnergyPlus simulation, with RMSE by hour and by site." },
-          { src: "assets/img/pi-st-gnn-design-variant.jpg", alt: "Courtyard massing with trees and its predicted heat field", caption: "Design feedback: a six-storey court with 24 trees, 2.4 °C cooler on day-mean UTCI than two-storey slabs without trees (average of three retrained models, hypothetical site)." }
+          { src: "assets/img/pi-st-gnn-validation.jpg", alt: "Predicted against simulated UTCI, with error by hour and by site", caption: "Validation on 77 unseen sites against Radiance / EnergyPlus simulation, with RMSE by hour and by site." },
+          { src: "assets/img/pi-st-gnn-design-variant.jpg", alt: "Courtyard massing with trees and its predicted heat field", caption: "Design feedback: a six-storey court with 24 trees, 0.9 °C cooler on day-mean UTCI than two-storey slabs without trees (hypothetical site)." }
         ]
       }
     ],
