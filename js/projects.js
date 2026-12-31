@@ -5,7 +5,7 @@
    Project fields
    --------------
    id        unique, URL-safe (used in project.html?id=...)
-   sample    true = placeholder content, shows a "Sample" badge. Remove when real.
+   sample    true = placeholder content: not listed while the filter at the end of PROJECTS is on.
    featured  true = listed first
    category  one of the keys in CATEGORIES
    cover     card + hero image path
@@ -221,6 +221,82 @@ const PROJECTS = [
           { src: "assets/img/taipei-what-if-risk.jpg", alt: "Rainfall ponding depth map", caption: "Urban risk: ponding depth in a 130 mm/h design storm." }
         ]
       }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "osm-urban-analytics",
+    featured: true,
+    theme: "dark",
+    category: "urban-viz",
+    title: "OSM Urban Analytics",
+    subtitle: "A Grasshopper Python Toolkit · CDRF 2026 / DigitalFUTURES Workshop 18",
+    year: "2026",
+    role: "Toolkit development",
+    tools: ["Python", "Grasshopper", "Rhino", "OpenStreetMap", "Overpass API", "NumPy", "Matplotlib"],
+    cover: "assets/img/cdrf26-cover.jpg",
+    coverAlt: "Axonometric of Xinyi District, Taipei: 1,286 OpenStreetMap buildings extruded and coloured by land use over a road network shaded by integration.",
+    summary:
+      "Four Grasshopper Python components that pull a site from OpenStreetMap into Rhino, classify it by land use, score its street network and points of interest, and push the result back into form — denser around transit, or as one of five vacant-parcel typologies.",
+    sections: [
+      {
+        heading: "From open map data to urban form",
+        body:
+          "<p>Draw a boundary in Rhino and the toolkit queries the OpenStreetMap Overpass API for buildings, roads, points of interest and land-use areas inside it. Every step is grounded in an established reading of the city, so the numbers a student sees can be traced to a theory rather than to a black box.</p>" +
+          "<ul>" +
+          "<li><strong>osm-gh.py</strong> — fetches the site, extrudes buildings to height, classifies them into APA LBCS land-use classes and streams them as a Grasshopper DataTree, one branch per use.</li>" +
+          "<li><strong>gh_landuse_filter.py</strong> — splits that tree so each use can feed its own downstream component.</li>" +
+          "<li><strong>gh_dev_intensity.py</strong> — rescales building heights to a target FAR, along Calthorpe's three-ring TOD gradient, or up to the Taiwanese zoning limit.</li>" +
+          "<li><strong>gh_vacant_sim.py</strong> — tests a vacant parcel against five canonical typologies and reports the FAR and coverage each achieves.</li>" +
+          "</ul>"
+      },
+      {
+        heading: "Theory behind each measure",
+        body:
+          "<p>Land use follows Lynch (1960) and the APA Land-Based Classification Standards; coverage and floor-area ratio follow Moudon (1997) and Conzen (1960). Road segments carry a local integration proxy after Hillier &amp; Hanson's space syntax (1984), and points of interest a Hansen (1959) gravity accessibility score. Stakeholders are weighted by land use after Freeman (1984), and every simulated scheme is checked against Jacobs' (1961) four conditions for diversity.</p>"
+      },
+      {
+        heading: "Two sites",
+        body:
+          "<p>The same pipeline was run on Xinyi District around Taipei 101 and on Siping Road by Tongji University in Shanghai, each 2.4 km². Xinyi reads as a dense commercial core (FAR 3.86, 1,373 points of interest); Siping Road as a low, campus-dominated fabric (FAR 0.72, 116 points of interest). The plates below were generated straight from the toolkit's outputs.</p>"
+      }
+    ],
+    demos: [
+      {
+        type: "stats",
+        title: "Xinyi District, Taipei",
+        note: "One 2.4 km² site · data © OpenStreetMap contributors (ODbL)",
+        items: [
+          { value: "1,286", label: "Buildings classified by land use" },
+          { value: "1,515", label: "Road segments scored for integration" },
+          { value: "3.86", label: "Floor-area ratio" },
+          { value: "30.4%", label: "Building coverage" }
+        ]
+      },
+      {
+        type: "gallery",
+        title: "Taipei — Xinyi District",
+        images: [
+          { src: "assets/img/cdrf26-taipei-0.jpg", alt: "Key visual: axonometric of Xinyi District coloured by land use, with site figures and legend", caption: "Key visual: 1,286 buildings, 1,515 road segments, 1,373 points of interest, FAR 3.86." },
+          { src: "assets/img/cdrf26-taipei-1.jpg", alt: "Plate 01: land-use map, figure-ground and building heights of Xinyi District with land-use mix and stakeholder charts", caption: "01 Land use and morphology: 1,286 buildings in APA LBCS classes, figure-ground and building height." },
+          { src: "assets/img/cdrf26-taipei-2.jpg", alt: "Plate 02: road network glowing by integration, points of interest and an accessibility heat surface", caption: "02 Network and accessibility: space-syntax integration by road class and a Hansen accessibility surface." },
+          { src: "assets/img/cdrf26-taipei-3.jpg", alt: "Plate 03: residential buildings raised around MRT Taipei City Hall in three TOD rings, with five vacant-parcel typologies below", caption: "03 Development simulation: residential stock raised along a TOD gradient around MRT Taipei City Hall, and five vacant-parcel typologies." }
+        ]
+      },
+      {
+        type: "gallery",
+        title: "Shanghai — Siping Road, Tongji University",
+        images: [
+          { src: "assets/img/cdrf26-shanghai-0.jpg", alt: "Key visual: axonometric of the Siping Road site in Shanghai coloured by land use", caption: "Key visual: 739 buildings, 560 road segments, FAR 0.72." },
+          { src: "assets/img/cdrf26-shanghai-1.jpg", alt: "Plate 01 for Shanghai: land-use map, figure-ground and building heights", caption: "01 Land use and morphology." },
+          { src: "assets/img/cdrf26-shanghai-2.jpg", alt: "Plate 02 for Shanghai: road integration, points of interest and accessibility", caption: "02 Network and accessibility." },
+          { src: "assets/img/cdrf26-shanghai-3.jpg", alt: "Plate 03 for Shanghai: TOD height gradient around MRT Tongji University and five typologies", caption: "03 Development simulation around MRT Tongji University." }
+        ]
+      }
+    ],
+    links: [
+      { label: "Code on GitHub", url: "https://github.com/andrewwangarchnycu/CDRF26-OSM-GH-Analysis" }
     ]
   },
 
@@ -449,4 +525,4 @@ const PROJECTS = [
     ],
     links: []
   }
-];
+].filter(p => !p.sample);   // sample placeholders stay in this file but are not listed for now
